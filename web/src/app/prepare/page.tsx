@@ -47,7 +47,7 @@ export default function PreparePage() {
   }
 
   const input =
-    "mt-2 w-full rounded-[var(--radius-sheet)] border border-ink/15 bg-paper px-3 py-2.5 text-base outline-none focus:border-violet";
+    "mt-2 w-full rounded-[var(--radius-sheet)] border border-field bg-paper px-3 py-2.5 text-base focus-visible:border-violet";
 
   return (
     <div className="notebook margin-rule min-h-[calc(100dvh-57px)]">

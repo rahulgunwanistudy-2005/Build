@@ -6,7 +6,7 @@ import type { Band } from "@/lib/types";
 
 export const BAND_COLOR: Record<Band, string> = {
   Ready: "var(--color-ok)",
-  Nearly: "#b7791f",
+  Nearly: "var(--color-amber)",
   Practise: "var(--color-redpen)",
 };
 
@@ -114,7 +114,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
       <div className="relative mt-4">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-sun"
+          className="w-full touch-none select-none"
           role="img"
           aria-labelledby={titleId}
           tabIndex={n > 0 ? 0 : -1}

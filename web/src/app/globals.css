@@ -21,6 +21,8 @@
   --color-sun: #f2c94c;
   --color-redpen: #c8312b;
   --color-ok: #2e7d4f;
+  --color-amber: #946312;
+  --color-field: #7d7892;
 
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-patrick), "Comic Sans MS", cursive;

@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 const input =
-  "mt-2 block w-full rounded-[var(--radius-sheet)] border border-ink/15 bg-paper px-3 py-2.5 text-base font-normal focus-visible:border-violet";
+  "mt-2 block w-full rounded-[var(--radius-sheet)] border border-field bg-paper px-3 py-2.5 text-base font-normal focus-visible:border-violet";
 
 export function LoginForm() {
   const { t } = useI18n();

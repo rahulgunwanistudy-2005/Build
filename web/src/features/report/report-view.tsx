@@ -10,7 +10,7 @@ import type { ReadinessReport } from "@/lib/types";
 
 function scoreColor(acc: number): string {
   if (acc >= 80) return "var(--color-ok)";
-  if (acc >= 60) return "#b7791f";
+  if (acc >= 60) return "var(--color-amber)";
   return "var(--color-redpen)";
 }
 
