@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/auth_stub.sql
-      - run: psql -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261229000000_init.sql
+      - run: for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
       - run: psql -v ON_ERROR_STOP=1 -q -f supabase/seed.sql
       - run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/rls.sql
 

@@ -23,10 +23,10 @@ school, plus a highlighted row for rehearsals you finished on that device.
 ## Rebuilding
 
 ```bash
-python3 seed/generate.py                      # seed/demo_school.json + supabase/seed.sql
-psql "$DATABASE_URL" -f supabase/migrations/20261229000000_init.sql
-psql "$DATABASE_URL" -f supabase/seed.sql
-python3 seed/create_accounts.py               # creates the two accounts, rewrites the table above
+python3 seed/generate.py          # seed/demo_school.json + supabase/seed.sql (for plain Postgres)
+# apply supabase/migrations/*.sql in order (SQL editor, psql or the Supabase CLI)
+python3 seed/load_seed.py         # loads the demo school over the REST API (needs the service-role key)
+python3 seed/create_accounts.py   # creates the two accounts and rewrites the table above
 ```
 
 ## How the history is shaped
