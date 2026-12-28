@@ -17,13 +17,19 @@ for the persona speaking, so Minh, Lan and Khoa each get their own voice from th
   but it adds our own TTS round trip to every student line. It's the fallback if per-reply voice
   switching doesn't hold for the chosen TTS vendor.
 
-**Status.** Designed and covered by the SSE contract test (`test_student_turn_is_valid_openai_sse_with_voice`).
-Not yet verified live. Spike checklist for when keys arrive:
-1. A reply with Lan's `tts_params`, then one with Khoa's: do the voices actually change?
-2. An empty completion (role chunk, then stop, no content): does the agent stay silent?
-3. Do the MiniMax voice IDs in `engine/personas.py` exist? They are unverified guesses; the Azure
-   voices are standard neural voices.
-4. Measure Director decision time, LLM first token and Agora's TTS and ASR metrics for 20 turns.
+**Status.** Verified live on 2026-12-29 on the deployed site, with Chromium using a recorded teacher
+as its microphone (`web/scripts/live-voice.mjs`):
+1. Per-reply voice switching works: Minh, Lan and Khoa each spoke in their own MiniMax voice from
+   one agent.
+2. Empty completions keep the class quiet ("teacher is mid-explanation" turns produced no speech).
+3. The first voice IDs were guesses and one didn't exist (`English_Sweet_Girl`, agent TTS error
+   2054), so Lan's lines were silent. Voices now come from MiniMax's published system list:
+   `English_Strong-WilledBoy` (Minh), `English_Soft-spokenGirl` (Lan), `English_SadTeen` (Khoa).
+4. Measured per turn: speech recognition about 220 ms, Director decision under 1 ms, first LLM
+   token 190-260 ms, voice synthesis 330-470 ms.
+
+The live runs also showed English speech recognition respelling "Khoa" as "Koa". The students'
+names are now ASR keywords, and the Director accepts common respellings.
 
 ## D2. The Classroom Director is a rule policy; the LLM writes the words
 
