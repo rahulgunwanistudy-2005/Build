@@ -9,7 +9,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # (director lines, lesson pack, fast: lifeline phrase and answer judging) per provider.
 MODEL_DEFAULTS: dict[str, tuple[str, str, str]] = {
-    "groq": ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"),
+    "groq": ("qwen/qwen3.8-27b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"),
     "anthropic": ("claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5"),
 }
 
@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["groq", "anthropic"] = "groq"
     groq_api_key: SecretStr = SecretStr("")
     anthropic_api_key: SecretStr = SecretStr("")
+    # "auto" uses Azure when AZURE_SPEECH_KEY is set (per-sound pronunciation scores), otherwise
+    # Groq Whisper on the free GROQ_API_KEY (term clarity, no per-sound scores). See D10.
+    speech_provider: Literal["auto", "azure", "groq"] = "auto"
     # Empty means the provider's default from MODEL_DEFAULTS.
     director_model: str = ""
     pack_model: str = ""
@@ -70,6 +73,12 @@ class Settings(BaseSettings):
         self.pack_model = self.pack_model or pack
         self.fast_model = self.fast_model or fast
         return self
+
+    @property
+    def use_azure_speech(self) -> bool:
+        if self.speech_provider == "auto":
+            return bool(self.azure_speech_key.get_secret_value())
+        return self.speech_provider == "azure"
 
     @property
     def llm_key(self) -> str:

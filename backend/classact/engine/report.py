@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from classact.engine.alignment import TermAttempt, aggregate
 from classact.engine.language import english_ratio
-from classact.engine.rubric import QuestionOutcome, ReadinessReport, question_pairs, score
+from classact.engine.rubric import QuestionOutcome, ReadinessReport, TermSource, question_pairs, score
 from classact.integrations.llm import LLMClient, LLMError
 from classact.models.rehearsal import RehearsalState
 
@@ -29,6 +29,7 @@ class AudioSummary(BaseModel):
     english_ms: int = 0
     vietnamese_ms: int = 0
     attempts: list[TermAttempt] = Field(default_factory=list)
+    term_source: TermSource = "pronunciation"
 
 
 async def judge(llm: LLMClient, model: str, question: str, answer: str) -> int | None:
@@ -73,4 +74,5 @@ async def build_report(
             else None
         ),
         lifeline_uses=state.lifeline_uses,
+        term_source=audio.term_source,
     )

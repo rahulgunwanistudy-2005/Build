@@ -104,6 +104,8 @@ class OfflineAgora:
 
 class OfflineSpeech:
     enabled = True
+    detects_language = False
+    synthesizes = True
 
     async def recognize(self, wav: bytes, language: str) -> Recognition:
         return Recognition(text="diệp lục nói thế nào", confidence=0.9)

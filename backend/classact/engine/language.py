@@ -112,3 +112,15 @@ def classify_segment(
         return "vi" if looks_vietnamese else "en"
     more_confident = (vi_confidence or 0.0) > (en_confidence or 0.0) + VI_CONFIDENCE_MARGIN
     return "vi" if looks_vietnamese and more_confident else "en"
+
+
+def classify_detected(text: str, detected: str | None) -> str | None:
+    """'en', 'vi' or None for one segment from a recogniser that detects the language itself
+    (Whisper). A transcript written mostly in Vietnamese counts as Vietnamese whatever the
+    detected label, since Whisper labels a code-switched segment with one language."""
+    if not text.strip():
+        return None
+    en_words, vi_words = language_counts(text)
+    if vi_words / max(1, en_words + vi_words) >= VI_MIN_WORD_SHARE:
+        return "vi"
+    return detected if detected in ("en", "vi") else "en"

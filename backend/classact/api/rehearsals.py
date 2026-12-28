@@ -14,13 +14,13 @@ from classact.api.auth import User, optional_user
 from classact.api.limits import limiter
 from classact.deps import Container, get_container
 from classact.engine.alignment import find_term_attempts, long_pauses
-from classact.engine.language import classify_segment
+from classact.engine.language import classify_detected, classify_segment
 from classact.engine.lifeline import LifelineResult, run_lifeline
 from classact.engine.personas import PERSONAS
 from classact.engine.report import build_report
 from classact.engine.rubric import ReadinessReport
 from classact.integrations.agora import AgentSpec, AgoraError
-from classact.integrations.speech import MAX_AUDIO_BYTES, Recognition, SpeechError
+from classact.integrations.speech import MAX_AUDIO_BYTES, Assessment, Recognition, SpeechError
 from classact.models.rehearsal import EngineEvent, RehearsalCreate, RehearsalStarted, RehearsalState, utcnow
 
 router = APIRouter(prefix="/v1/rehearsals", tags=["rehearsals"])
@@ -184,19 +184,36 @@ async def upload_audio(
     if not container.speech.enabled:
         return {"assessed": False, "reason": "speech assessment not configured"}
     wav = await file.read(MAX_AUDIO_BYTES + 1)
-    assessed, vi = await asyncio.gather(
-        container.speech.assess(wav), container.speech.recognize(wav, "vi-VN"), return_exceptions=True
-    )
-    if isinstance(assessed, BaseException):
-        log.warning("audio.assess_failed", rehearsal=rehearsal_id, error=str(assessed))
-        return {"assessed": False, "reason": str(assessed)}
-    if isinstance(vi, BaseException):
-        log.warning("audio.vi_recognize_failed", rehearsal=rehearsal_id, error=str(vi))
-        vi = Recognition(text="", confidence=None)
+    speech = container.speech
+    no_vi = Recognition(text="", confidence=None)
+    if speech.detects_language:
+        assess_result: Assessment | BaseException
+        try:
+            assess_result = await speech.assess(wav)
+        except SpeechError as e:
+            assess_result = e
+        vi_result: Recognition | BaseException = no_vi
+    else:
+        assess_result, vi_result = await asyncio.gather(
+            speech.assess(wav), speech.recognize(wav, "vi-VN"), return_exceptions=True
+        )
+    if isinstance(assess_result, BaseException):
+        log.warning("audio.assess_failed", rehearsal=rehearsal_id, error=str(assess_result))
+        return {"assessed": False, "reason": str(assess_result)}
+    assessed = assess_result
+    if isinstance(vi_result, BaseException):
+        log.warning("audio.vi_recognize_failed", rehearsal=rehearsal_id, error=str(vi_result))
+        vi_result = no_vi
+    vi = vi_result
     attempts = find_term_attempts(assessed, [t.term for t in state.pack.terms], chunk_offset_ms=offset_ms)
-    language = classify_segment(assessed.text, assessed.confidence, vi.text, vi.confidence)
+    if speech.detects_language:
+        language = classify_detected(assessed.text, assessed.language)
+    else:
+        language = classify_segment(assessed.text, assessed.confidence, vi.text, vi.confidence)
     spoken_ms = sum(w.duration_ms for w in assessed.words) or vi.duration_ms
     summary = container.store.audio[rehearsal_id]
+    if assessed.kind == "transcript":
+        summary.term_source = "clarity"
     summary.attempts.extend(attempts)
     summary.speaking_ms += sum(w.duration_ms for w in assessed.words)
     summary.long_pauses += long_pauses(assessed)

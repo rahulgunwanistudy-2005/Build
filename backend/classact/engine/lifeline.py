@@ -64,7 +64,7 @@ async def run_lifeline(
     t_llm = time.perf_counter()
 
     audio_b64: str | None = None
-    if speech.enabled:
+    if speech.synthesizes:
         try:
             audio_b64 = base64.b64encode(await speech.synthesize(phrase, LIFELINE_VOICE)).decode()
         except SpeechError as e:

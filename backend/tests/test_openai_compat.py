@@ -49,7 +49,7 @@ async def test_stream_text_yields_deltas_and_flattens_blocks() -> None:
         parts = [
             p
             async for p in llm.stream_text(
-                model="llama-3.3-70b-versatile",
+                model="qwen/qwen3.8-27b",
                 system=[
                     {"type": "text", "text": "rules"},
                     {"type": "text", "text": "lesson", "cache_control": {}},
@@ -61,7 +61,7 @@ async def test_stream_text_yields_deltas_and_flattens_blocks() -> None:
     assert "".join(parts) == "Why is it green?"
     body = json.loads(route.calls[0].request.content)
     assert body["stream"] is True and body["messages"][0] == {"role": "system", "content": "rules\n\nlesson"}
-    assert "reasoning_effort" not in body
+    assert body["reasoning_effort"] == "none"
 
 
 @respx.mock
@@ -104,7 +104,7 @@ async def test_json_mode_reply_that_breaks_the_schema_is_an_llm_error() -> None:
     async with httpx.AsyncClient() as http:
         with pytest.raises(LLMError, match="schema validation failed"):
             await OpenAICompatLLM("k", http).structured(
-                model="llama-3.3-70b-versatile", system="s", user="u", schema=LessonPack, max_tokens=500
+                model="qwen/qwen3.8-27b", system="s", user="u", schema=LessonPack, max_tokens=500
             )
 
 
@@ -114,9 +114,9 @@ async def test_rate_limit_and_missing_key_are_llm_errors() -> None:
     async with httpx.AsyncClient() as http:
         with pytest.raises(LLMError, match="rate limited"):
             await OpenAICompatLLM("k", http).complete_text(
-                model="llama-3.3-70b-versatile", system="s", user="u", max_tokens=50
+                model="qwen/qwen3.8-27b", system="s", user="u", max_tokens=50
             )
         with pytest.raises(LLMError, match="GROQ_API_KEY"):
             await OpenAICompatLLM("", http).complete_text(
-                model="llama-3.3-70b-versatile", system="s", user="u", max_tokens=50
+                model="qwen/qwen3.8-27b", system="s", user="u", max_tokens=50
             )

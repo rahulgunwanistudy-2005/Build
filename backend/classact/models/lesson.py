@@ -40,9 +40,10 @@ class Misconception(BaseModel):
 
 
 class LessonPack(BaseModel):
-    title: str
-    subject: str
-    grade: str
+    # Copied from the teacher's input after generation, so a reply that leaves them out still parses.
+    title: str = ""
+    subject: str = ""
+    grade: str = ""
     summary: str = Field(description="Two sentences: what students learn in this lesson")
     stages: list[Stage]
     terms: list[Term]

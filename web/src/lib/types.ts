@@ -95,6 +95,7 @@ export interface TermScore {
   best: number;
   worst: number;
   weak_phonemes: Phoneme[];
+  heard?: string[];
 }
 export interface DimensionScore {
   key: string;
@@ -128,6 +129,7 @@ export interface ReadinessReport {
   questions_answered_in_english: number;
   english_ratio: number | null;
   english_source: "audio" | "transcript";
+  term_source?: "pronunciation" | "clarity";
   wpm: number | null;
   fillers_per_100: number | null;
   long_pauses: number;

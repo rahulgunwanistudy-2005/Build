@@ -21,7 +21,10 @@ async def healthz(container: C) -> dict[str, object]:
         "offline": s.offline_mode,
         "agora": bool(s.agora_app_id and s.agora_customer_id),
         "llm": {"provider": s.llm_provider, "configured": bool(s.llm_key)},
-        "azure_speech": container.speech.enabled,
+        "speech": {
+            "provider": "azure" if s.use_azure_speech else "groq",
+            "configured": container.speech.enabled,
+        },
         "supabase": bool(s.supabase_url),
         "director_model": s.director_model,
     }

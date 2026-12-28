@@ -25,7 +25,8 @@ const en = {
   "landing.how.3.body":
     "Minh asks why. Lan gets lost. Khoa jokes in Vietnamese. Hold the Help key and whisper in Vietnamese when you freeze.",
   "landing.how.4.title": "See what to practise",
-  "landing.how.4.body": "Term-by-term pronunciation, questions you answered in English, and three drills for tonight.",
+  "landing.how.4.body":
+    "How clearly each term came across, the questions you answered in English, and three drills for tonight.",
   "landing.class.title": "Your class tonight",
   "landing.minh": "Keen. Always asks why.",
   "landing.lan": "Shy. Needs it simpler.",
@@ -122,6 +123,9 @@ const en = {
   "report.terms": "Term by term",
   "report.terms.empty": "No subject terms were detected in your audio. Use the terms from your pack next time.",
   "report.phonemes": "Weakest sounds",
+  "report.heard": "Heard as",
+  "report.terms.note.clarity":
+    "Scored by how clearly speech recognition understood each term: 100 means it heard the term exactly. Per-sound scores need Azure Speech.",
   "report.col.term": "Term",
   "report.col.score": "Score",
   "report.questions": "Student questions",
@@ -164,7 +168,7 @@ const en = {
   "school.week": "Week of {date}",
   "school.weekly.detail": "{n} rehearsals",
   "school.table": "Show as a table",
-  "school.hardest.detail": "Average pronunciation score across {n} teachers",
+  "school.hardest.detail": "Average term score across {n} teachers",
   "school.empty": "No rehearsals yet. Ask your teachers to rehearse one lesson this week.",
   "school.trend.label": "Scores, oldest to newest: {values}",
   "school.loading": "Loading school data",
@@ -208,7 +212,8 @@ const vi: Record<MessageKey, string> = {
   "landing.how.3.body":
     "Minh hỏi tại sao. Lan bị lạc. Khoa đùa bằng tiếng Việt. Khi bí, giữ phím Help và thì thầm bằng tiếng Việt.",
   "landing.how.4.title": "Biết cần luyện gì",
-  "landing.how.4.body": "Phát âm từng thuật ngữ, số câu hỏi đã trả lời bằng tiếng Anh và ba bài luyện cho tối nay.",
+  "landing.how.4.body":
+    "Mức rõ ràng của từng thuật ngữ, số câu hỏi đã trả lời bằng tiếng Anh và ba bài luyện cho tối nay.",
   "landing.class.title": "Lớp học tối nay",
   "landing.minh": "Hăng hái. Luôn hỏi tại sao.",
   "landing.lan": "Rụt rè. Cần giải thích đơn giản hơn.",
@@ -305,6 +310,9 @@ const vi: Record<MessageKey, string> = {
   "report.terms": "Từng thuật ngữ",
   "report.terms.empty": "Chưa nhận ra thuật ngữ nào trong phần ghi âm. Lần sau hãy dùng các thuật ngữ trong gói.",
   "report.phonemes": "Âm yếu nhất",
+  "report.heard": "Máy nghe thành",
+  "report.terms.note.clarity":
+    "Điểm cho biết hệ thống nhận dạng giọng nói hiểu từng thuật ngữ rõ đến đâu: 100 là nghe đúng hoàn toàn. Điểm từng âm cần Azure Speech.",
   "report.col.term": "Thuật ngữ",
   "report.col.score": "Điểm",
   "report.questions": "Câu hỏi của học sinh",
@@ -347,7 +355,7 @@ const vi: Record<MessageKey, string> = {
   "school.week": "Tuần từ {date}",
   "school.weekly.detail": "{n} buổi tập",
   "school.table": "Xem dạng bảng",
-  "school.hardest.detail": "Điểm phát âm trung bình của {n} giáo viên",
+  "school.hardest.detail": "Điểm thuật ngữ trung bình của {n} giáo viên",
   "school.empty": "Chưa có buổi tập nào. Hãy mời giáo viên tập thử một bài trong tuần này.",
   "school.trend.label": "Điểm, từ cũ đến mới: {values}",
   "school.loading": "Đang tải dữ liệu của trường",

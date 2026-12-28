@@ -182,4 +182,4 @@ def test_settings_accept_render_style_hosts(monkeypatch: pytest.MonkeyPatch) -> 
     s = Settings(_env_file=None)
     assert s.public_api_base_url == "https://classact-api.onrender.com"
     assert s.cors_origin_list == ["https://classact-web.onrender.com", "http://localhost:3000"]
-    assert s.director_model == "llama-3.3-70b-versatile" and s.pack_model == "openai/gpt-oss-120b"
+    assert s.director_model == "qwen/qwen3.8-27b" and s.pack_model == "openai/gpt-oss-120b"

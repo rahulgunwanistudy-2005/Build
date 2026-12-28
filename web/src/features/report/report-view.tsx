@@ -95,6 +95,7 @@ export function ReportView({ id }: { id: string }) {
       </div>
     );
   if (!report) return <div className="notebook min-h-dvh" aria-busy="true" />;
+  const clarityMode = report.term_source === "clarity";
 
   const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
   const stats: { label: string; value: string }[] = [
@@ -170,7 +171,7 @@ export function ReportView({ id }: { id: string }) {
                       {t("report.col.term")}
                     </th>
                     <th scope="col" className="pb-2 font-medium">
-                      {t("report.phonemes")}
+                      {t(clarityMode ? "report.heard" : "report.phonemes")}
                     </th>
                     <th scope="col" className="pb-2 text-right font-medium">
                       {t("report.col.score")}
@@ -192,7 +193,17 @@ export function ReportView({ id }: { id: string }) {
                       </td>
                       <td className="py-3">
                         <div className="flex flex-wrap gap-1.5">
-                          {s.weak_phonemes.length === 0 ? (
+                          {clarityMode ? (
+                            s.heard && s.heard.length > 0 ? (
+                              s.heard.map((h) => (
+                                <span key={h} className="text-sm text-ink-soft">
+                                  “{h}”
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-sm text-ok">✓</span>
+                            )
+                          ) : s.weak_phonemes.length === 0 ? (
                             <span className="text-sm text-ok">✓</span>
                           ) : (
                             s.weak_phonemes.map((p) => (
@@ -218,6 +229,9 @@ export function ReportView({ id }: { id: string }) {
                   ))}
                 </tbody>
               </table>
+            )}
+            {clarityMode && report.term_scores.length > 0 && (
+              <p className="mt-4 text-xs text-ink-soft">{t("report.terms.note.clarity")}</p>
             )}
           </Sheet>
 

@@ -24,8 +24,8 @@ flowchart LR
     DASH[School dashboard]
   end
 
-  CLAUDE[(LLM on Groq free tier<br/>Llama 3.3 70B lines, lifeline, judge<br/>GPT-OSS 120B lesson packs)]
-  AZURE[(Azure Speech<br/>pronunciation, STT, TTS)]
+  CLAUDE[(LLM on Groq free tier<br/>Qwen 3.8 27B lines, lifeline, judge<br/>GPT-OSS 120B lesson packs)]
+  AZURE[(Speech: Groq Whisper by default<br/>transcript, language, term clarity<br/>optional Azure: per-sound scores, TTS)]
   DB[(Supabase<br/>Postgres with RLS, Auth)]
 
   UI -- start, finish --> TOKEN
@@ -61,14 +61,14 @@ flowchart LR
 ## The lifeline
 
 Holding Help mutes the teacher's mic in the Agora channel, so the class doesn't hear. A separate
-local capture records the Vietnamese whisper. On release: Azure vi-VN speech-to-text, then Llama 3.3
-writes the English phrase, then Azure en-US TTS plays it only to the teacher. The UI shows
+local capture records the Vietnamese whisper. On release: Whisper (or Azure) Vietnamese speech-to-text, then Qwen 3.8
+writes the English phrase, which the browser speaks only to the teacher (Azure TTS when configured). The UI shows
 each stage's time.
 
 ## After the rehearsal
 
-Audio segments have already been scored during the lesson: pronunciation per word and phoneme,
-key-term attempts, pauses, and which language each segment was in. On finish, the LLM judges
+Audio segments have already been scored during the lesson: key-term clarity from the Whisper
+transcript (or per-word and per-sound pronunciation with Azure), key-term attempts, pauses, and which language each segment was in. On finish, the LLM judges
 whether each answer addressed the student's question, the rubric scores four dimensions, and
 three drills are chosen from the weakest terms and sounds. The report, turns and term scores are
 saved to Supabase, where the principal dashboard reads them.

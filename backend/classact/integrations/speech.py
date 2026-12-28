@@ -5,7 +5,7 @@ Audio in is 16 kHz mono 16-bit PCM WAV (the browser encodes it), max 60 s per re
 
 import base64
 import json
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 from xml.sax.saxutils import escape
 
 import httpx
@@ -44,6 +44,11 @@ class Assessment(BaseModel):
     prosody: float | None
     words: list[AssessedWord]
     duration_ms: int
+    # "pronunciation": per-word and per-sound scores (Azure). "transcript": words and timings only
+    # (Whisper), so terms are scored by how closely the transcript matches them.
+    kind: Literal["pronunciation", "transcript"] = "pronunciation"
+    # Spoken language ("en" or "vi") when the engine detects it.
+    language: str | None = None
 
 
 class Recognition(BaseModel):
@@ -55,6 +60,16 @@ class Recognition(BaseModel):
 class SpeechClient(Protocol):
     @property
     def enabled(self) -> bool: ...
+
+    @property
+    def detects_language(self) -> bool:
+        """True when assess() reports the spoken language, so no separate vi-VN pass is needed."""
+        ...
+
+    @property
+    def synthesizes(self) -> bool:
+        """True when synthesize() returns audio; otherwise the browser speaks the lifeline."""
+        ...
 
     async def recognize(self, wav: bytes, language: str) -> Recognition: ...
 
@@ -117,6 +132,14 @@ class AzureSpeech:
 
     @property
     def enabled(self) -> bool:
+        return bool(self._key)
+
+    @property
+    def detects_language(self) -> bool:
+        return False
+
+    @property
+    def synthesizes(self) -> bool:
         return bool(self._key)
 
     def _stt_url(self) -> str:

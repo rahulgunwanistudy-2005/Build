@@ -248,8 +248,12 @@ export function useRehearsal(lessonId: string) {
         const audio = new Audio(`data:audio/mpeg;base64,${result.audio_mp3_b64}`);
         await audio.play().catch(() => null);
       } else if ("speechSynthesis" in window) {
+        // No server voice (Groq speech): the browser reads the phrase, only on this device.
         const u = new SpeechSynthesisUtterance(result.phrase);
         u.lang = "en-US";
+        u.rate = 0.95;
+        const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
+        u.voice = voices.find((v) => /natural|neural|google/i.test(v.name)) ?? voices[0] ?? null;
         window.speechSynthesis.speak(u);
       }
     } catch (e) {

@@ -19,7 +19,8 @@ from classact.integrations.agora import AgoraClient
 from classact.integrations.llm import AnthropicLLM, LLMClient
 from classact.integrations.openai_compat import OpenAICompatLLM
 from classact.integrations.repository import InMemoryRepository, Repository
-from classact.integrations.speech import AzureSpeech
+from classact.integrations.speech import AzureSpeech, SpeechClient
+from classact.integrations.whisper import WhisperSpeech
 
 
 def configure_logging(level: str) -> None:
@@ -53,6 +54,11 @@ def build_offline_container(settings: Settings) -> Container:
 def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repository | None = None) -> Container:
     if settings.offline_mode:
         return build_offline_container(settings)
+    speech: SpeechClient
+    if settings.use_azure_speech:
+        speech = AzureSpeech(settings.azure_speech_key.get_secret_value(), settings.azure_speech_region, http)
+    else:
+        speech = WhisperSpeech(settings.groq_api_key.get_secret_value(), http)
     llm_client: LLMClient
     if settings.llm_provider == "anthropic":
         llm_client = AnthropicLLM(settings.llm_key, timeout_s=settings.external_timeout_s)
@@ -79,7 +85,7 @@ def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repositor
             token_ttl_s=settings.agora_token_ttl_s,
             http=http,
         ),
-        speech=AzureSpeech(settings.azure_speech_key.get_secret_value(), settings.azure_speech_region, http),
+        speech=speech,
         repo=repo,
         store=store,
         classroom=Classroom(store, llm_client, settings.director_model),

@@ -21,6 +21,8 @@ T = TypeVar("T", bound=BaseModel)
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 # Models that accept response_format json_schema with strict decoding and a reasoning_effort knob.
 STRICT_SCHEMA_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+# Hybrid reasoning models: thinking is switched off, since a live classroom turn can't wait for it.
+NO_THINKING_PREFIXES = ("qwen/",)
 
 
 def _text(content: Any) -> str:
@@ -78,6 +80,8 @@ class OpenAICompatLLM:
         if model in STRICT_SCHEMA_MODELS:
             body["reasoning_effort"] = effort if effort in ("low", "medium", "high") else "low"
             body["include_reasoning"] = False
+        elif model.startswith(NO_THINKING_PREFIXES):
+            body["reasoning_effort"] = "none"
         return body
 
     async def stream_text(

@@ -7,7 +7,8 @@ Version history
 - 1.0 (2026-12-29): four weighted dimensions, three bands.
 
 Dimensions (weights sum to 100)
-1. Subject terms (35): mean Azure pronunciation accuracy over lesson terms the teacher said,
+1. Subject terms (35): mean per-term score (Azure pronunciation accuracy, or Whisper clarity)
+   over lesson terms the teacher said,
    scaled by coverage (terms said / terms in pack, capped at 60% coverage = full credit).
 2. Student questions (25): share of student questions answered in mostly-English (>= 70% English words)
    with an LLM-judged relevance of 1 (partial) or 2 (good); partial answers count half.
@@ -29,6 +30,8 @@ from classact.models.rehearsal import Turn
 RUBRIC_VERSION = "classact-emi-rubric/1.0"
 Band = Literal["Ready", "Nearly", "Practise"]
 EnglishSource = Literal["audio", "transcript"]
+# "pronunciation": Azure per-word scores. "clarity": how closely Whisper's transcript matched the term.
+TermSource = Literal["pronunciation", "clarity"]
 
 WEIGHTS = {"terms": 35.0, "questions": 25.0, "english": 20.0, "delivery": 20.0}
 QUESTION_INTENTS = {"why", "clarify", "offtopic", "vietnamese", "follow_up"}
@@ -77,6 +80,7 @@ class ReadinessReport(BaseModel):
     questions_answered_in_english: float
     english_ratio: float | None
     english_source: EnglishSource = "transcript"
+    term_source: TermSource = "pronunciation"
     wpm: float | None
     fillers_per_100: float | None
     long_pauses: int
@@ -129,6 +133,7 @@ def score(
     long_pause_count: int,
     lifeline_uses: int,
     audio_english_ratio: float | None = None,
+    term_source: TermSource = "pronunciation",
 ) -> ReadinessReport:
     """English use comes from the audio when it was assessed: each segment is recognised by an
     en-US and a vi-VN model and attributed to the more plausible language. The live transcript
@@ -168,7 +173,8 @@ def score(
             label="Subject terms",
             score=round(terms_dim, 1),
             weight=WEIGHTS["terms"],
-            detail=f"{terms_clear} of {terms_total} terms clear. Average accuracy {mean_acc:.0f}, "
+            detail=f"{terms_clear} of {terms_total} terms clear. Average "
+            f"{'clarity' if term_source == 'clarity' else 'accuracy'} {mean_acc:.0f}, "
             f"{coverage * 100:.0f}% of your terms attempted",
         ),
         DimensionScore(
@@ -235,12 +241,17 @@ def build_drills(
     ipa = {t.term.lower(): t.ipa for t in pack.terms}
     for s in term_scores:
         if s.accuracy < 80 and len(drills) < 2:
-            sounds = ", ".join(f"/{p.phoneme}/" for p in s.weak_phonemes) or "the stressed syllable"
+            if s.weak_phonemes:
+                focus = "Your weakest sounds: " + ", ".join(f"/{p.phoneme}/" for p in s.weak_phonemes) + ". "
+            elif s.heard:
+                focus = f"It was heard as “{s.heard[0]}”, so stress each syllable clearly. "
+            else:
+                focus = "Focus on the stressed syllable. "
             drills.append(
                 Drill(
                     kind="pronunciation",
                     title=f"Say “{s.term}” 5 times, slowly then at speed",
-                    body=f"Target {ipa.get(s.term.lower(), '')}. Your weakest sounds: {sounds}. "
+                    body=f"Target {ipa.get(s.term.lower(), '')}. {focus}"
                     f"Record it in a full sentence from tomorrow's lesson.",
                 )
             )
