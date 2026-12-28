@@ -5,6 +5,7 @@ from typing import Any
 import httpx
 import jwt
 import pytest
+import respx
 from pydantic import SecretStr
 
 from classact.deps import Container
@@ -183,3 +184,18 @@ def test_settings_accept_render_style_hosts(monkeypatch: pytest.MonkeyPatch) -> 
     assert s.public_api_base_url == "https://classact-api.onrender.com"
     assert s.cors_origin_list == ["https://classact-web.onrender.com", "http://localhost:3000"]
     assert s.director_model == "qwen/qwen3.8-27b" and s.pack_model == "openai/gpt-oss-120b"
+
+
+@respx.mock
+async def test_user_scoped_supabase_reads_send_the_users_token() -> None:
+    from classact.integrations.supabase import SupabaseRepository
+
+    route = respx.get("https://db.test/rest/v1/teachers").mock(
+        return_value=httpx.Response(200, json=[{"id": "t1", "school_id": "s1"}])
+    )
+    async with httpx.AsyncClient() as http:
+        repo = SupabaseRepository("https://db.test", "anon-key", http, bearer="user-jwt")
+        me = await repo.teacher("u1")
+    assert me == {"id": "t1", "school_id": "s1"}
+    sent = route.calls[0].request.headers
+    assert sent["apikey"] == "anon-key" and sent["authorization"] == "Bearer user-jwt"

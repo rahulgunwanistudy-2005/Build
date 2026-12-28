@@ -30,10 +30,12 @@ def _load_demo(path: Path) -> dict[str, Any]:
 
 @router.get("/dashboard", response_model=Dashboard)
 async def dashboard(container: C, user: Annotated[User, Depends(require_principal)]) -> Dashboard:
-    me = await container.repo.teacher(user.id)
+    # Read as the principal when possible: Row Level Security then limits every query to their school.
+    repo = container.user_repo(user.token) if container.user_repo and user.token else container.repo
+    me = await repo.teacher(user.id)
     if not me or not me.get("school_id"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no school linked to this account")
-    snap = await container.repo.school_snapshot(me["school_id"])
+    snap = await repo.school_snapshot(me["school_id"])
     if snap is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "school not found")
     return build_dashboard(snap.school, snap.teachers, snap.rehearsals, snap.term_scores, demo=False)

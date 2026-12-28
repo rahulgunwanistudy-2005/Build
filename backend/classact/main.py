@@ -73,6 +73,16 @@ def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repositor
             repo = SupabaseRepository(
                 settings.supabase_url, settings.supabase_service_role_key.get_secret_value(), http
             )
+    user_repo = None
+    anon_key = settings.supabase_anon_key.get_secret_value()
+    if settings.supabase_url and anon_key:
+        from classact.integrations.supabase import SupabaseRepository
+
+        url = settings.supabase_url
+
+        def user_repo(token: str) -> Repository:
+            return SupabaseRepository(url, anon_key, http, bearer=token)
+
     return Container(
         settings=settings,
         llm=llm_client,
@@ -87,6 +97,7 @@ def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repositor
         ),
         speech=speech,
         repo=repo,
+        user_repo=user_repo,
         store=store,
         classroom=Classroom(store, llm_client, settings.director_model),
     )

@@ -4,7 +4,7 @@ Supports both Supabase signing schemes: the legacy shared secret (HS256) and the
 signing keys (ES256/RS256), verified against the project's published JWKS."""
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -22,6 +22,8 @@ class User:
     id: str
     email: str | None
     role: str  # teacher | principal (from app_metadata.role)
+    # The caller's verified access token, so reads can run as them under Row Level Security.
+    token: str = field(default="", repr=False)
 
 
 @lru_cache(maxsize=4)
@@ -62,7 +64,8 @@ async def optional_user(
     if claims is None:
         return None
     role = (claims.get("app_metadata") or {}).get("role", "teacher")
-    return User(id=str(claims["sub"]), email=claims.get("email"), role=str(role))
+    token = authorization.split(" ", 1)[1]
+    return User(id=str(claims["sub"]), email=claims.get("email"), role=str(role), token=token)
 
 
 async def require_user(user: Annotated[User | None, Depends(optional_user)]) -> User:

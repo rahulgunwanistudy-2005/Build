@@ -159,3 +159,13 @@ recognition understood the term, which is close to, but not the same as, correct
 Whisper is tolerant of accents, so clarity runs higher than Azure's accuracy for the same speech.
 The rubric version is unchanged because the weights are, but the two sources are labelled in
 every report (`term_source`) and should not be compared directly.
+
+## D11. The principal dashboard reads as the principal
+
+**Choice.** `/v1/school/dashboard` queries Supabase with the public anon key and the principal's
+own access token, not the service role. Row Level Security then decides what comes back, so the
+backend can't leak another school's data even if its own filter had a bug. The service-role key
+is used only to write new rehearsals.
+
+**Why.** Defence in depth, and the deployed app's sign-in and dashboard work without the most
+powerful key being present.

@@ -1,5 +1,8 @@
-"""Supabase (PostgREST) repository. Uses the service role server-side; every school-scoped
-query is filtered by the caller's school_id, and RLS protects direct client access."""
+"""Supabase (PostgREST) repository.
+
+Two modes: with the service-role key it writes rehearsals and reads anything (every school-scoped
+query is filtered by school_id); with the anon key plus a signed-in user's token it reads only
+what Row Level Security lets that user see, which is how the principal dashboard reads."""
 
 import asyncio
 from typing import Any
@@ -18,11 +21,11 @@ class SupabaseError(RuntimeError):
 
 
 class SupabaseRepository:
-    def __init__(self, url: str, service_key: str, http: httpx.AsyncClient) -> None:
+    def __init__(self, url: str, api_key: str, http: httpx.AsyncClient, bearer: str | None = None) -> None:
         self._rest = f"{url.rstrip('/')}/rest/v1"
         self._headers = {
-            "apikey": service_key,
-            "Authorization": f"Bearer {service_key}",
+            "apikey": api_key,
+            "Authorization": f"Bearer {bearer or api_key}",
             "Content-Type": "application/json",
         }
         self._http = http

@@ -24,6 +24,9 @@ services:
         value: southeastasia
       - key: SUPABASE_URL
         value: https://pwuotavpkuoujdkwjfle.supabase.co
+      # Public anon key: the principal dashboard reads as the signed-in user under RLS.
+      - key: SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3dW90YXZwa3VvdWpka3dqZmxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzQ4NzMsImV4cCI6MjExNDA1MDg3M30.CIB7lLx4pyrjawVpg-mdoxZTXs0LAPAxDboPT3ubVmQ
       - key: CORS_ORIGINS
         fromService:
           type: web
@@ -42,8 +45,8 @@ services:
       - key: GROQ_API_KEY
         sync: false
       # Optional, added later on the service's Environment tab when available:
-      # AZURE_SPEECH_KEY (pronunciation scoring), SUPABASE_SERVICE_ROLE_KEY (saving to Supabase;
-      # without it reports stay in memory and the School view shows the demo school),
+      # AZURE_SPEECH_KEY (pronunciation scoring), SUPABASE_SERVICE_ROLE_KEY (saving new rehearsals to Supabase;
+      # without it new reports stay in memory, while sign-in and the principal dashboard still work),
       # SUPABASE_JWT_SECRET (only for projects still on the legacy JWT secret).
 
   - type: web

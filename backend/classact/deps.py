@@ -1,5 +1,6 @@
 """Dependency container. Routes depend on these accessors so tests can swap any adapter."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from fastapi import Request
@@ -22,6 +23,9 @@ class Container:
     repo: Repository
     store: RehearsalStore
     classroom: Classroom
+    # Builds a repository that reads as the signed-in user (anon key + their token, so Row Level
+    # Security scopes every query). None when Supabase isn't configured.
+    user_repo: Callable[[str], Repository] | None = None
 
 
 def get_container(request: Request) -> Container:

@@ -13,8 +13,8 @@ These accounts exist only on the hosted demo. They can read data but cannot chan
 <!-- accounts:start -->
 | Email | Password | What you see |
 | --- | --- | --- |
-| principal@demo.classact.app | set by `create_accounts.py` | Principal: sees the whole demo school |
-| teacher01@demo.classact.app | set by `create_accounts.py` | Teacher: sees only their own rehearsals |
+| principal@demo.classact.app | `eMTkrhrDxznRVxPw` | Principal: sees the whole demo school |
+| teacher01@demo.classact.app | `y7RCpgCdFWXOCyag` | Teacher: sees only their own rehearsals |
 <!-- accounts:end -->
 
 You don't need an account to rehearse. Without signing in, the School view shows the same demo
