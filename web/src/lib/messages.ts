@@ -34,7 +34,7 @@ const en = {
   "landing.honest":
     "ClassAct's readiness rubric is our own, inspired by Decision 2371. It is not an official Ministry of Education standard.",
   "landing.built":
-    "Built on Agora Conversational AI Engine, RTC and RTM, with open models on Groq and Azure AI Speech.",
+    "Built on Agora Conversational AI Engine, RTC and RTM, with open models on Groq (Qwen, gpt-oss, Whisper).",
 
   "prep.title": "Prepare a lesson",
   "prep.lede": "Paste tomorrow's lesson plan or upload it. Vietnamese is fine.",
@@ -221,7 +221,7 @@ const vi: Record<MessageKey, string> = {
   "landing.honest":
     "Thang đánh giá của ClassAct do chúng tôi xây dựng, lấy cảm hứng từ Quyết định 2371. Đây không phải chuẩn chính thức của Bộ GD&ĐT.",
   "landing.built":
-    "Xây dựng trên Agora Conversational AI Engine, RTC và RTM, cùng mô hình mở trên Groq và Azure AI Speech.",
+    "Xây dựng trên Agora Conversational AI Engine, RTC và RTM, cùng mô hình mở trên Groq (Qwen, gpt-oss, Whisper).",
 
   "prep.title": "Chuẩn bị bài dạy",
   "prep.lede": "Dán hoặc tải lên giáo án ngày mai. Viết bằng tiếng Việt cũng được.",
