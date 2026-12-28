@@ -41,12 +41,10 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: AZURE_SPEECH_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: SUPABASE_JWT_SECRET
-        sync: false
+      # Optional, added later on the service's Environment tab when available:
+      # AZURE_SPEECH_KEY (pronunciation scoring), SUPABASE_SERVICE_ROLE_KEY (saving to Supabase;
+      # without it reports stay in memory and the School view shows the demo school),
+      # SUPABASE_JWT_SECRET (only for projects still on the legacy JWT secret).
 
   - type: web
     name: classact-web
