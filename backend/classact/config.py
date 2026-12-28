@@ -41,16 +41,13 @@ class Settings(BaseSettings):
     llm_shared_secret: SecretStr = SecretStr("")
     cors_origins: str = "http://localhost:3000"
 
+    demo_school_path: Path = _REPO_ROOT / "seed" / "demo_school.json"
     voice_mode: str = Field(default="single_agent_tts_switch", description="see docs/decisions.md")
     external_timeout_s: float = 20.0
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
-
-    @property
-    def llm_callback_url(self) -> str:
-        return f"{self.public_api_base_url.rstrip('/')}/v1/chat/completions"
 
 
 @lru_cache

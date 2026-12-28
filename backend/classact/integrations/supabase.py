@@ -1,11 +1,13 @@
 """Supabase (PostgREST) repository. Uses the service role server-side; every school-scoped
 query is filtered by the caller's school_id, and RLS protects direct client access."""
 
+import asyncio
 from typing import Any
 
 import httpx
 import structlog
 
+from classact.integrations.repository import SchoolSnapshot
 from classact.models.lesson import StoredPack
 
 log = structlog.get_logger(__name__)
@@ -151,11 +153,14 @@ class SupabaseRepository:
 
     async def get_rehearsal(self, rehearsal_id: str) -> dict[str, Any] | None:
         rows = await self._req(
-            "GET", "reports", params={"rehearsal_id": f"eq.{rehearsal_id}", "select": "report"}
+            "GET",
+            "reports",
+            params={"rehearsal_id": f"eq.{rehearsal_id}", "select": "report,rehearsals(started_at)"},
         )
         if not rows:
             return None
-        return {"id": rehearsal_id, "report": rows[0]["report"]}
+        started = (rows[0].get("rehearsals") or {}).get("started_at")
+        return {"id": rehearsal_id, "report": rows[0]["report"], "started_at": started}
 
     async def school_rehearsals(self, school_id: str) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = await self._req(
@@ -180,10 +185,21 @@ class SupabaseRepository:
         rows: list[dict[str, Any]] = await self._req(
             "GET",
             "term_scores",
-            params={"school_id": f"eq.{school_id}", "select": "term,accuracy,teacher_id"},
+            params={"school_id": f"eq.{school_id}", "select": "term,accuracy,teacher_id", "limit": "5000"},
         )
         return rows
 
     async def school(self, school_id: str) -> dict[str, Any] | None:
         rows = await self._req("GET", "schools", params={"id": f"eq.{school_id}", "select": "*"})
         return rows[0] if rows else None
+
+    async def school_snapshot(self, school_id: str) -> SchoolSnapshot | None:
+        school = await self.school(school_id)
+        if school is None:
+            return None
+        teachers, rehearsals, terms = await asyncio.gather(
+            self.school_teachers(school_id),
+            self.school_rehearsals(school_id),
+            self.school_term_scores(school_id),
+        )
+        return SchoolSnapshot(school=school, teachers=teachers, rehearsals=rehearsals, term_scores=terms)

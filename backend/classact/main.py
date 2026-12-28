@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from classact.api import lessons, llm, rehearsals, system
+from classact.api import lessons, llm, rehearsals, school, system
 from classact.api.limits import limiter
 from classact.config import Settings, get_settings
 from classact.deps import Container
@@ -91,7 +91,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for module in (system, lessons, rehearsals, llm):
+    for module in (system, lessons, rehearsals, llm, school):
         app.include_router(module.router)
     return app
 

@@ -1,8 +1,17 @@
 """Persistence boundary. InMemoryRepository backs tests and keyless local runs; SupabaseRepository backs production."""
 
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from classact.models.lesson import StoredPack
+
+
+@dataclass
+class SchoolSnapshot:
+    school: dict[str, Any]
+    teachers: list[dict[str, Any]] = field(default_factory=list)
+    rehearsals: list[dict[str, Any]] = field(default_factory=list)
+    term_scores: list[dict[str, Any]] = field(default_factory=list)
 
 
 class Repository(Protocol):
@@ -15,6 +24,10 @@ class Repository(Protocol):
     async def save_rehearsal(self, record: dict[str, Any]) -> None: ...
 
     async def get_rehearsal(self, rehearsal_id: str) -> dict[str, Any] | None: ...
+
+    async def teacher(self, user_id: str) -> dict[str, Any] | None: ...
+
+    async def school_snapshot(self, school_id: str) -> SchoolSnapshot | None: ...
 
 
 class InMemoryRepository:
@@ -36,3 +49,9 @@ class InMemoryRepository:
 
     async def get_rehearsal(self, rehearsal_id: str) -> dict[str, Any] | None:
         return self.rehearsals.get(rehearsal_id)
+
+    async def teacher(self, user_id: str) -> dict[str, Any] | None:
+        return None
+
+    async def school_snapshot(self, school_id: str) -> SchoolSnapshot | None:
+        return None

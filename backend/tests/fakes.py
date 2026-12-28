@@ -87,7 +87,7 @@ class FakeSpeech:
 
 def make_container() -> tuple[Container, FakeLLM, FakeAgora]:
     settings = Settings(
-        _env_file=None,  # type: ignore[call-arg]
+        _env_file=None,
         agora_app_id=APP_ID,
         agora_app_certificate=SecretStr(CERT),
         llm_shared_secret=SecretStr(SECRET),
