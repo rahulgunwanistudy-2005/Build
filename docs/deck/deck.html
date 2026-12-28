@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ClassAct pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #1d2a24; }
+.s { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden; background: #f7f8f5; }
+.dark { background: #1f3a2e; color: #f3f1e8; }
+h1 { font-size: 72px; line-height: 1.05; font-weight: 700; }
+h2 { font-size: 44px; line-height: 1.1; font-weight: 700; margin-bottom: 28px; }
+p, li { font-size: 24px; line-height: 1.45; }
+ul { padding-left: 28px; } li { margin-bottom: 10px; }
+.sub { font-size: 30px; margin-top: 24px; opacity: .85; }
+.foot { position: absolute; bottom: 28px; left: 80px; font-size: 16px; opacity: .6; }
+.two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; height: 520px; }
+.shot { width: 100%; max-height: 520px; object-fit: contain; object-position: top; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); background: #fff; }
+.big { font-size: 64px; font-weight: 700; color: #2f6b4f; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.card { background: #fff; border-left: 6px solid #2f6b4f; padding: 22px; border-radius: 6px; }
+.card b { display: block; font-size: 26px; margin-bottom: 8px; }
+.card p { font-size: 20px; }
+.note { font-size: 18px; opacity: .7; margin-top: 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 22px; }
+td, th { text-align: left; padding: 12px 14px; border-bottom: 1px solid #cfd6cf; }
+</style></head><body>
+
+<section class="s dark">
+  <h1 style="margin-top:150px">ClassAct</h1>
+  <p class="sub">Rehearse tomorrow's lesson in English, tonight.</p>
+  <p style="margin-top:40px;font-size:22px">An English-medium teaching rehearsal coach for Vietnamese subject teachers.</p>
+  <div class="foot">Agora Edtech Sprint (HCM) · Live: classact-web-5jun.onrender.com</div>
+</section>
+
+<section class="s">
+  <h2>The problem</h2>
+  <ul>
+    <li>Vietnam's Decision 2371 asks schools to move subject teaching into English.</li>
+    <li>A biology or maths teacher may know the subject well but has never explained it in English to a class that asks questions.</li>
+    <li>Training courses teach general English. Nobody lets a teacher practise <i>tomorrow's actual lesson</i> before facing real students.</li>
+    <li>Practising in front of colleagues is embarrassing, so most teachers don't.</li>
+  </ul>
+</section>
+
+<section class="s">
+  <h2>What ClassAct does</h2>
+  <div class="grid3">
+    <div class="card"><b>1. Prep pack</b><p>Upload a lesson plan. Get key terms, model explanations and the questions students will likely ask, in English.</p></div>
+    <div class="card"><b>2. Live class</b><p>Teach out loud to three AI students: Minh asks "why", Lan gets lost, Khoa is cheeky and slips into Vietnamese.</p></div>
+    <div class="card"><b>3. Whisper lifeline</b><p>Hold Help, whisper in Vietnamese, and hear the English phrase privately. Keep teaching.</p></div>
+    <div class="card"><b>4. Readiness Report</b><p>Which key terms came through clearly, how they were heard, and what to practise next.</p></div>
+    <div class="card"><b>5. Principal dashboard</b><p>School-wide readiness, under row-level security: teachers see only their own data.</p></div>
+    <div class="card"><b>Bilingual UI</b><p>Every screen in English and Vietnamese.</p></div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div><h2>Upload a lesson, get a prep pack</h2><p>The pack is built from the teacher's own plan, in about 4.6 seconds on the live site.</p></div>
+    <img class="shot" src="../../media/raw/screens/desktop-en-pack.png">
+  </div>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div><h2>Teach to a class that talks back</h2><p>Three students with their own voices, live captions, and a Director that decides who speaks: a named student answers, and "any questions?" gets a question.</p></div>
+    <img class="shot" src="../../media/raw/screens/desktop-en-room.png">
+  </div>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div><h2>Readiness Report</h2><p>Term clarity scored from what speech recognition actually heard, with "heard as" spellings so the teacher knows exactly which word to drill.</p></div>
+    <img class="shot" src="../../media/raw/screens/desktop-en-report.png">
+  </div>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div><h2>Principal dashboard</h2><p>Who is ready, nearly ready, or needs practice, across the school. Read under Supabase row-level security as the signed-in user.</p></div>
+    <img class="shot" src="../../media/raw/screens/desktop-en-school.png">
+  </div>
+</section>
+
+<section class="s">
+  <h2>How it's built</h2>
+  <ul>
+    <li><b>Agora Conversational AI v2</b>: the voice room. A custom LLM endpoint switches the TTS voice per reply, so one agent plays three students. ARES speech recognition, MiniMax voices, RTM live captions.</li>
+    <li><b>Groq, free open models</b>: Qwen 3.8 for live turns, gpt-oss-120b for prep packs, Whisper for the lifeline and term clarity.</li>
+    <li><b>FastAPI + Next.js</b> on Render; <b>Supabase</b> Postgres, auth and row-level security.</li>
+    <li>80 backend tests, mypy strict, end-to-end browser tests.</li>
+  </ul>
+  <table style="margin-top:20px"><tr><th>Measured on the live site</th><th>Speech recognition</th><th>First LLM token</th><th>Student voice</th></tr>
+  <tr><td>Per student reply</td><td>~220 ms</td><td>190–260 ms</td><td>330–470 ms</td></tr></table>
+</section>
+
+<section class="s">
+  <h2>Business model</h2>
+  <div class="grid3">
+    <div class="card"><b>Free for teachers</b><p>Prep packs, rehearsals and reports. Teachers bring it into schools.</p></div>
+    <div class="card"><b>School licence</b><p>Adds the principal dashboard and school-wide reports. Priced per school per year.</p></div>
+    <div class="card"><b>Expansion</b><p>Private and bilingual schools first, then provincial education departments (DOETs) and teacher-training universities, then Southeast Asia.</p></div>
+  </div>
+  <p class="note">All prices and adoption figures are assumptions to be validated with schools. No traction is claimed.</p>
+  <p style="margin-top:30px">Running cost stays low: free open models on Groq, and Agora's managed voice pipeline.</p>
+</section>
+
+<section class="s dark">
+  <h2 style="margin-top:120px">Try it tonight</h2>
+  <p>Live app: classact-web-5jun.onrender.com <span style="opacity:.7">(free hosting; the first load can take a minute)</span></p>
+  <p>Code: github.com/rahulgunwanistudy-2005/Build</p>
+  <p>Demo logins: seed/README.md in the repo</p>
+  <p class="note" style="margin-top:50px">Credits: Agora, MiniMax, Groq (Qwen, gpt-oss, Whisper), Supabase, Render, Next.js, FastAPI.</p>
+</section>
+
+</body></html>
