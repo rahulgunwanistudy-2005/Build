@@ -88,3 +88,27 @@ def count_fillers(text: str) -> int:
     n = sum(1 for w in words(lowered) if w in FILLERS_EN or w in FILLERS_VI)
     n += sum(lowered.count(p) for p in FILLER_PHRASES_EN)
     return n
+
+
+# A Vietnamese reading only wins when the vi-VN model is clearly more confident AND its transcript
+# actually looks Vietnamese. The vi-VN model writes English speech as English words, so a
+# confident but unaccented vi-VN transcript is evidence of English, not Vietnamese.
+VI_CONFIDENCE_MARGIN = 0.05
+VI_MIN_WORD_SHARE = 0.4
+
+
+def classify_segment(
+    en_text: str, en_confidence: float | None, vi_text: str, vi_confidence: float | None
+) -> str | None:
+    """'en', 'vi' or None (no speech) for one audio segment, from the same audio recognised
+    by an en-US and a vi-VN model."""
+    if not en_text.strip() and not vi_text.strip():
+        return None
+    if not vi_text.strip():
+        return "en"
+    en_words, vi_words = language_counts(vi_text)
+    looks_vietnamese = vi_words / max(1, en_words + vi_words) >= VI_MIN_WORD_SHARE
+    if not en_text.strip():
+        return "vi" if looks_vietnamese else "en"
+    more_confident = (vi_confidence or 0.0) > (en_confidence or 0.0) + VI_CONFIDENCE_MARGIN
+    return "vi" if looks_vietnamese and more_confident else "en"

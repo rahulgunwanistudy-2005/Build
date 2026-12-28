@@ -38,6 +38,7 @@ class AssessedWord(BaseModel):
 
 class Assessment(BaseModel):
     text: str
+    confidence: float | None = None
     accuracy: float | None
     fluency: float | None
     prosody: float | None
@@ -48,6 +49,7 @@ class Assessment(BaseModel):
 class Recognition(BaseModel):
     text: str
     confidence: float | None
+    duration_ms: int = 0
 
 
 class SpeechClient(Protocol):
@@ -68,6 +70,7 @@ def parse_assessment(payload: dict[str, Any]) -> Assessment:
     if payload.get("RecognitionStatus") != "Success" or not payload.get("NBest"):
         return Assessment(
             text="",
+            confidence=None,
             accuracy=None,
             fluency=None,
             prosody=None,
@@ -97,6 +100,7 @@ def parse_assessment(payload: dict[str, Any]) -> Assessment:
         )
     return Assessment(
         text=best.get("Display") or payload.get("DisplayText", ""),
+        confidence=best.get("Confidence"),
         accuracy=pa.get("AccuracyScore"),
         fluency=pa.get("FluencyScore"),
         prosody=pa.get("ProsodyScore"),
@@ -151,7 +155,11 @@ class AzureSpeech:
         if data.get("RecognitionStatus") != "Success":
             return Recognition(text="", confidence=None)
         best = (data.get("NBest") or [{}])[0]
-        return Recognition(text=data.get("DisplayText", ""), confidence=best.get("Confidence"))
+        return Recognition(
+            text=data.get("DisplayText", ""),
+            confidence=best.get("Confidence"),
+            duration_ms=int(data.get("Duration", 0)) // _TICKS_PER_MS,
+        )
 
     async def assess(self, wav: bytes, reference_text: str = "") -> Assessment:
         self._check(wav)

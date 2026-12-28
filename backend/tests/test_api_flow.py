@@ -156,7 +156,7 @@ async def test_full_rehearsal_to_report(client: tuple[httpx.AsyncClient, FakeLLM
     audio = await c.post(
         f"/v1/rehearsals/{rid}/audio?offset_ms=0", files={"file": ("a.wav", wav, "audio/wav")}
     )
-    assert audio.json()["terms"] == ["chlorophyll"]
+    assert audio.json()["terms"] == ["chlorophyll"] and audio.json()["language"] == "en"
     life = await c.post(f"/v1/rehearsals/{rid}/lifeline", files={"file": ("w.wav", wav, "audio/wav")})
     assert life.status_code == 200 and life.json()["heard"].startswith("diệp lục")
     fin = await c.post(f"/v1/rehearsals/{rid}/finish")
@@ -166,6 +166,7 @@ async def test_full_rehearsal_to_report(client: tuple[httpx.AsyncClient, FakeLLM
     assert report["term_scores"][0]["term"] == "chlorophyll"
     assert report["lifeline_uses"] == 1 and report["questions_asked"] >= 1
     assert len(report["drills"]) == 3
+    assert report["english_source"] == "audio" and report["english_ratio"] == 1.0
     assert agora.stopped == ["agent-123"]
     again = await c.get(f"/v1/rehearsals/{rid}")
     assert again.json()["report"]["overall"] == report["overall"]

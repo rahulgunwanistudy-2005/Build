@@ -33,3 +33,19 @@ def test_empty_is_none() -> None:
 
 def test_fillers() -> None:
     assert count_fillers("Um, so, uh, you know, ờ the leaf") == 4
+
+
+def test_segment_in_english_stays_english_even_if_vi_model_transcribes_it() -> None:
+    from classact.engine.language import classify_segment
+
+    # vi-VN writes English speech as English words: confident, but not Vietnamese-looking.
+    assert classify_segment("Plants make food", 0.91, "plants make food", 0.95) == "en"
+
+
+def test_segment_in_vietnamese_needs_confidence_and_vietnamese_text() -> None:
+    from classact.engine.language import classify_segment
+
+    assert classify_segment("yes I'm a fine", 0.42, "các em hiểu không", 0.88) == "vi"
+    assert classify_segment("so the leaf", 0.86, "sô đờ líp", 0.84) == "en"
+    assert classify_segment("", None, "các em ơi", 0.8) == "vi"
+    assert classify_segment("", None, "", None) is None

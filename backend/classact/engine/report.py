@@ -26,6 +26,8 @@ class Judgement(BaseModel):
 class AudioSummary(BaseModel):
     speaking_ms: int = 0
     long_pauses: int = 0
+    english_ms: int = 0
+    vietnamese_ms: int = 0
     attempts: list[TermAttempt] = Field(default_factory=list)
 
 
@@ -65,5 +67,10 @@ async def build_report(
         outcomes=outcomes,
         speaking_ms=audio.speaking_ms,
         long_pause_count=audio.long_pauses,
+        audio_english_ratio=(
+            audio.english_ms / (audio.english_ms + audio.vietnamese_ms)
+            if audio.english_ms + audio.vietnamese_ms
+            else None
+        ),
         lifeline_uses=state.lifeline_uses,
     )

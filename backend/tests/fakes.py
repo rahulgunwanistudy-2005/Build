@@ -78,7 +78,13 @@ class FakeSpeech:
             ),
         ]
         return Assessment(
-            text="Plants chlorophyll", accuracy=76, fluency=80, prosody=70, words=words, duration_ms=1300
+            text="Plants chlorophyll",
+            confidence=0.95,
+            accuracy=76,
+            fluency=80,
+            prosody=70,
+            words=words,
+            duration_ms=1300,
         )
 
     async def synthesize(self, text: str, voice: str, rate: str = "-5%") -> bytes:

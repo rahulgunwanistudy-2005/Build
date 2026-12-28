@@ -28,6 +28,7 @@ from classact.models.rehearsal import Turn
 
 RUBRIC_VERSION = "classact-emi-rubric/1.0"
 Band = Literal["Ready", "Nearly", "Practise"]
+EnglishSource = Literal["audio", "transcript"]
 
 WEIGHTS = {"terms": 35.0, "questions": 25.0, "english": 20.0, "delivery": 20.0}
 QUESTION_INTENTS = {"why", "clarify", "offtopic", "vietnamese", "follow_up"}
@@ -74,6 +75,7 @@ class ReadinessReport(BaseModel):
     questions_asked: int
     questions_answered_in_english: float
     english_ratio: float | None
+    english_source: EnglishSource = "transcript"
     wpm: float | None
     fillers_per_100: float | None
     long_pauses: int
@@ -125,11 +127,20 @@ def score(
     speaking_ms: int,
     long_pause_count: int,
     lifeline_uses: int,
+    audio_english_ratio: float | None = None,
 ) -> ReadinessReport:
+    """English use comes from the audio when it was assessed: each segment is recognised by an
+    en-US and a vi-VN model and attributed to the more plausible language. The live transcript
+    alone can't measure it, because the realtime ASR is English-only and never writes Vietnamese."""
     teacher_text = " ".join(t.text for t in turns if t.speaker == "teacher")
     en, vi = language_counts(teacher_text)
     total_words = en + vi
-    english_ratio = en / total_words if total_words else None
+    english_source: EnglishSource = "audio" if audio_english_ratio is not None else "transcript"
+    english_ratio = (
+        audio_english_ratio
+        if audio_english_ratio is not None
+        else (en / total_words if total_words else None)
+    )
     minutes = speaking_ms / 60_000
     wpm = total_words / minutes if minutes >= 0.25 else None
     fillers = count_fillers(teacher_text)
@@ -171,7 +182,11 @@ def score(
             label="English use",
             score=round(english_dim, 1),
             weight=WEIGHTS["english"],
-            detail=f"{(english_ratio or 0) * 100:.0f}% of your words were English",
+            detail=(
+                f"{(english_ratio or 0) * 100:.0f}% of your speaking time was in English"
+                if english_source == "audio"
+                else f"{(english_ratio or 0) * 100:.0f}% of transcribed words were English (no audio assessed)"
+            ),
         ),
         DimensionScore(
             key="delivery",
@@ -194,6 +209,7 @@ def score(
         questions_asked=asked,
         questions_answered_in_english=answered,
         english_ratio=english_ratio,
+        english_source=english_source,
         wpm=round(wpm, 1) if wpm else None,
         fillers_per_100=round(fillers_per_100, 2) if fillers_per_100 is not None else None,
         long_pauses=long_pause_count,

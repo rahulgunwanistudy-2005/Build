@@ -126,6 +126,7 @@ export interface ReadinessReport {
   questions_asked: number;
   questions_answered_in_english: number;
   english_ratio: number | null;
+  english_source: "audio" | "transcript";
   wpm: number | null;
   fillers_per_100: number | null;
   long_pauses: number;

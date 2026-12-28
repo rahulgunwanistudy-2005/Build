@@ -14,12 +14,13 @@ from classact.api.auth import User, optional_user
 from classact.api.limits import limiter
 from classact.deps import Container, get_container
 from classact.engine.alignment import find_term_attempts, long_pauses
+from classact.engine.language import classify_segment
 from classact.engine.lifeline import LifelineResult, run_lifeline
 from classact.engine.personas import PERSONAS
 from classact.engine.report import build_report
 from classact.engine.rubric import ReadinessReport
 from classact.integrations.agora import AgentSpec, AgoraError
-from classact.integrations.speech import MAX_AUDIO_BYTES, SpeechError
+from classact.integrations.speech import MAX_AUDIO_BYTES, Recognition, SpeechError
 from classact.models.rehearsal import EngineEvent, RehearsalCreate, RehearsalStarted, RehearsalState, utcnow
 
 router = APIRouter(prefix="/v1/rehearsals", tags=["rehearsals"])
@@ -183,17 +184,32 @@ async def upload_audio(
     if not container.speech.enabled:
         return {"assessed": False, "reason": "speech assessment not configured"}
     wav = await file.read(MAX_AUDIO_BYTES + 1)
-    try:
-        assessment = await container.speech.assess(wav)
-    except SpeechError as e:
-        log.warning("audio.assess_failed", rehearsal=rehearsal_id, error=str(e))
-        return {"assessed": False, "reason": str(e)}
-    attempts = find_term_attempts(assessment, [t.term for t in state.pack.terms], chunk_offset_ms=offset_ms)
+    assessed, vi = await asyncio.gather(
+        container.speech.assess(wav), container.speech.recognize(wav, "vi-VN"), return_exceptions=True
+    )
+    if isinstance(assessed, BaseException):
+        log.warning("audio.assess_failed", rehearsal=rehearsal_id, error=str(assessed))
+        return {"assessed": False, "reason": str(assessed)}
+    if isinstance(vi, BaseException):
+        log.warning("audio.vi_recognize_failed", rehearsal=rehearsal_id, error=str(vi))
+        vi = Recognition(text="", confidence=None)
+    attempts = find_term_attempts(assessed, [t.term for t in state.pack.terms], chunk_offset_ms=offset_ms)
+    language = classify_segment(assessed.text, assessed.confidence, vi.text, vi.confidence)
+    spoken_ms = sum(w.duration_ms for w in assessed.words) or vi.duration_ms
     summary = container.store.audio[rehearsal_id]
     summary.attempts.extend(attempts)
-    summary.speaking_ms += sum(w.duration_ms for w in assessment.words)
-    summary.long_pauses += long_pauses(assessment)
-    return {"assessed": True, "words": len(assessment.words), "terms": [a.term for a in attempts]}
+    summary.speaking_ms += sum(w.duration_ms for w in assessed.words)
+    summary.long_pauses += long_pauses(assessed)
+    if language == "en":
+        summary.english_ms += spoken_ms
+    elif language == "vi":
+        summary.vietnamese_ms += spoken_ms
+    return {
+        "assessed": True,
+        "words": len(assessed.words),
+        "terms": [a.term for a in attempts],
+        "language": language,
+    }
 
 
 @router.post("/{rehearsal_id}/lifeline", response_model=LifelineResult)
