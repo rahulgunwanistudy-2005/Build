@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+  ClassAct tokens. Sources: the Vietnamese school notebook (vở ô ly) with its lavender grid,
+  violet school ink (mực tím), the green classroom board (bảng xanh), chalk, and the teacher's red pen.
+*/
+@theme {
+  --color-paper: #f7f8f4;
+  --color-paper-deep: #eceee6;
+  --color-grid: #dcd6f0;
+  --color-grid-faint: #efecf8;
+  --color-ink: #1d1b24;
+  --color-ink-soft: #55516a;
+  --color-violet: #4b2e83;
+  --color-violet-soft: #7a62b3;
+  --color-board: #1f4d3a;
+  --color-board-deep: #173b2c;
+  --color-board-line: #2f6450;
+  --color-chalk: #eef2ea;
+  --color-chalk-dim: #a9bdb2;
+  --color-sun: #f2c94c;
+  --color-redpen: #c8312b;
+  --color-ok: #2e7d4f;
+
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-patrick), "Comic Sans MS", cursive;
+  --font-ipa: var(--font-noto), "Charis SIL", "Doulos SIL", serif;
+
+  --radius-sheet: 3px;
+  --radius-key: 14px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Vở ô ly: a major square every 4 minor lines, lavender. */
+.notebook {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-faint) 1px, transparent 1px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    32px 8px;
+  background-position: -1px -1px;
+}
+
+/* The margin rule down the left of a notebook page. */
+.margin-rule {
+  box-shadow: inset 3px 0 0 0 color-mix(in srgb, var(--color-redpen) 55%, transparent);
+}
+
+.board {
+  background-color: var(--color-board);
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.05), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgb(0 0 0 / 0.18), transparent 55%);
+  color: var(--color-chalk);
+}
+
+.chalk {
+  font-family: var(--font-hand);
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 1px rgb(238 242 234 / 0.35);
+}
+
+.ipa {
+  font-family: var(--font-ipa);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.board :focus-visible {
+  outline-color: var(--color-sun);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes chalk-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.chalk-write {
+  animation: chalk-write 900ms steps(28, end) both;
+}
+
+@keyframes speaking-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 201 76 / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgb(242 201 76 / 0);
+  }
+}
+
+.speaking-ring {
+  animation: speaking-ring 1.2s ease-in-out infinite;
+}
