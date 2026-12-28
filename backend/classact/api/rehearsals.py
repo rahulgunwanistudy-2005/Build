@@ -74,7 +74,7 @@ async def start_rehearsal(request: Request, body: RehearsalCreate, container: C,
         raise HTTPException(status.HTTP_404_NOT_FOUND, "lesson not found")
     rehearsal_id = uuid.uuid4().hex[:16]
     channel = f"classact-{rehearsal_id}-{secrets.token_hex(3)}"
-    vendor, tts = tts_config(container)
+    vendor, _ = tts_config(container)
     state = RehearsalState(
         rehearsal_id=rehearsal_id,
         lesson_id=stored.lesson_id,
@@ -88,22 +88,6 @@ async def start_rehearsal(request: Request, body: RehearsalCreate, container: C,
     container.store.put(state)
 
     s = container.settings
-    spec = AgentSpec(
-        name=f"classact-{rehearsal_id}",
-        channel=channel,
-        agent_uid=AGENT_UID,
-        teacher_uid=TEACHER_UID,
-        llm_url=f"{s.public_api_base_url.rstrip('/')}/v1/llm/{rehearsal_id}/chat/completions",
-        llm_api_key=s.llm_shared_secret.get_secret_value(),
-        tts=tts,
-        asr_keywords=[t.term for t in stored.pack.terms],
-    )
-    try:
-        state.agent_id = await container.agora.start_agent(spec)
-    except AgoraError as e:
-        container.store.drop(rehearsal_id)
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"could not start the AI class: {e}") from e
-
     return RehearsalStarted(
         rehearsal_id=rehearsal_id,
         channel=channel,
@@ -111,9 +95,40 @@ async def start_rehearsal(request: Request, body: RehearsalCreate, container: C,
         teacher_uid=TEACHER_UID,
         agent_uid=AGENT_UID,
         rtc_token=container.agora.rtc_token(channel, TEACHER_UID),
-        agent_id=state.agent_id,
+        agent_id=None,
         voice_mode=f"{s.voice_mode}:{vendor}",
     )
+
+
+class AgentStarted(BaseModel):
+    agent_id: str
+
+
+@router.post("/{rehearsal_id}/agent", response_model=AgentStarted)
+@limiter.limit("6/minute")
+async def start_agent(request: Request, rehearsal_id: str, container: C) -> AgentStarted:
+    """Called by the browser after it has joined RTC and subscribed to RTM, so no agent event is missed."""
+    state = _state_or_404(container, rehearsal_id)
+    if state.agent_id:
+        return AgentStarted(agent_id=state.agent_id)
+    s = container.settings
+    _, tts = tts_config(container)
+    spec = AgentSpec(
+        name=f"classact-{rehearsal_id}",
+        channel=state.channel,
+        agent_uid=state.agent_uid,
+        teacher_uid=state.teacher_uid,
+        llm_url=f"{s.public_api_base_url.rstrip('/')}/v1/llm/{rehearsal_id}/chat/completions",
+        llm_api_key=s.llm_shared_secret.get_secret_value(),
+        tts=tts,
+        asr_keywords=[t.term for t in state.pack.terms],
+    )
+    try:
+        state.agent_id = await container.agora.start_agent(spec)
+    except AgoraError as e:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"could not start the AI class: {e}") from e
+    state.started_at = utcnow()
+    return AgentStarted(agent_id=state.agent_id)
 
 
 class StageUpdate(BaseModel):

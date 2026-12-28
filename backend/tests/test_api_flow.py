@@ -61,6 +61,9 @@ async def start(c: httpx.AsyncClient) -> dict[str, Any]:
     r = await c.post("/v1/rehearsals", json={"lesson_id": lesson["lesson_id"]})
     assert r.status_code == 200, r.text
     started: dict[str, Any] = r.json()
+    agent = await c.post(f"/v1/rehearsals/{started['rehearsal_id']}/agent")
+    assert agent.status_code == 200, agent.text
+    started["agent_id"] = agent.json()["agent_id"]
     return started
 
 

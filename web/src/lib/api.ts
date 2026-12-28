@@ -69,6 +69,9 @@ export const api = {
       timeoutMs: 30_000,
     }),
 
+  startAgent: (id: string) =>
+    request<{ agent_id: string }>(`/v1/rehearsals/${id}/agent`, { method: "POST", timeoutMs: 30_000 }),
+
   setStage: (id: string, index: number) =>
     request<{ stage_index: number }>(`/v1/rehearsals/${id}/stage`, { method: "POST", body: JSON.stringify({ index }) }),
 

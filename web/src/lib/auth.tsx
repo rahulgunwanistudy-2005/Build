@@ -27,14 +27,11 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(() => !(url && anon));
 
   useEffect(() => {
     const sb = supabase();
-    if (!sb) {
-      setReady(true);
-      return;
-    }
+    if (!sb) return;
     sb.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
