@@ -71,3 +71,15 @@ def test_mid_explanation_is_silent() -> None:
     text = "The light energy is converted into chemical energy and stored"
     s = make_state([("minh", "Why?", 25), ("teacher", "Great question, Minh.", 15), ("teacher", text, 0)])
     assert not decide(s, text).speak
+
+
+def test_common_invitations_are_recognised() -> None:
+    for line in (
+        "Does anyone have a question?",
+        "Does anybody have any questions?",
+        "Any other questions?",
+        "Do you understand?",
+    ):
+        s = make_state([("minh", "Why?", 5), ("teacher", line, 0)])
+        d = decide(s, line)
+        assert d.speak and d.trigger == "invited_questions", line

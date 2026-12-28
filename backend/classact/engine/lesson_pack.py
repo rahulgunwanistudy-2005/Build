@@ -65,12 +65,22 @@ def extract_text(filename: str, data: bytes) -> str:
     return text
 
 
+# Models often write non-breaking or Unicode hyphens ("light‑dependent"); plain ASCII keeps term
+# matching, speech-recognition keywords and fonts predictable.
+_TYPOGRAPHY = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u00a0": " ", "\u202f": " "})
+
+
+def normalize_typography(pack: LessonPack) -> LessonPack:
+    return LessonPack.model_validate_json(pack.model_dump_json().translate(_TYPOGRAPHY))
+
+
 async def build_pack(llm: LLMClient, model: str, lesson: LessonInput) -> LessonPack:
     user = (
         f"Title: {lesson.title}\nSubject: {lesson.subject}\nGrade: {lesson.grade}\n\n"
         f"LESSON PLAN:\n{lesson.text}"
     )
     pack = await llm.structured(model=model, system=SYSTEM, user=user, schema=LessonPack, max_tokens=8000)
+    pack = normalize_typography(pack)
     pack.title, pack.subject, pack.grade = lesson.title, lesson.subject, lesson.grade
     log.info("pack.built", title=lesson.title, terms=len(pack.terms), questions=len(pack.likely_questions))
     return pack

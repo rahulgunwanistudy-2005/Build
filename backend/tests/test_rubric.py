@@ -91,3 +91,23 @@ def test_band_uses_the_whole_number_shown() -> None:
     assert band_for(79.96) == "Ready"
     assert band_for(79.4) == "Nearly"
     assert band_for(59.5) == "Nearly"
+
+
+def test_report_records_how_terms_were_scored() -> None:
+    pack = photosynthesis_pack()
+    report = score(
+        pack, [], [], [], speaking_ms=0, long_pause_count=0, lifeline_uses=0, term_source="clarity"
+    )
+    assert report.term_source == "clarity"
+    assert (
+        score(pack, [], [], [], speaking_ms=0, long_pause_count=0, lifeline_uses=0).term_source
+        == "pronunciation"
+    )
+
+
+def test_pack_typography_is_normalised() -> None:
+    from classact.engine.lesson_pack import normalize_typography
+
+    pack = photosynthesis_pack()
+    pack.terms[0].term = "light\u2011dependent\u00a0reactions"
+    assert normalize_typography(pack).terms[0].term == "light-dependent reactions"

@@ -18,7 +18,7 @@ NEW_TERM_MIN_GAP_S = 18.0
 _INVITE_INTENT: dict[PersonaId, Intent] = {"minh": "why", "lan": "clarify", "khoa": "offtopic"}
 _NAMED = re.compile(r"\b(minh|lan|khoa)\b", re.IGNORECASE)
 _INVITE = re.compile(
-    r"\b(any (more )?questions?|(do|does) (you|everyone|everybody|anyone) (have (any )?questions|understand)"
+    r"\b(any (more |other )?questions?|(do|does) (you|everyone|everybody|anyone|anybody) (have (any |a )?questions?|understand)"
     r"|is (that|everything|it) clear|questions so far|who can (tell|explain|answer|guess)|can anyone"
     r"|what do you think|anyone know|does that make sense|are you with me)\b",
     re.IGNORECASE,

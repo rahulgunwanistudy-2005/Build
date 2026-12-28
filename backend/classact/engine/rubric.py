@@ -220,6 +220,7 @@ def score(
         questions_answered_in_english=answered,
         english_ratio=english_ratio,
         english_source=english_source,
+        term_source=term_source,
         wpm=round(wpm, 1) if wpm else None,
         fillers_per_100=round(fillers_per_100, 2) if fillers_per_100 is not None else None,
         long_pauses=long_pause_count,
