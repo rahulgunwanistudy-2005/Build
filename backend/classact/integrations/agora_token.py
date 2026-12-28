@@ -98,9 +98,7 @@ def build_rtc_rtm_token(
     rtm = _Service(SERVICE_RTM, {PRIV_RTM_LOGIN: ttl_s}, _str(str(uid).encode()))
     services = sorted([rtc, rtm], key=lambda s: s.type)
 
-    signing_info = (
-        _str(app_id.encode()) + _u32(issue_ts) + _u32(ttl_s) + _u32(salt) + _u16(len(services))
-    )
+    signing_info = _str(app_id.encode()) + _u32(issue_ts) + _u32(ttl_s) + _u32(salt) + _u16(len(services))
     for s in services:
         signing_info += s.pack()
 

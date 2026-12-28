@@ -1,7 +1,7 @@
 """Thin Anthropic adapter behind a protocol so engine code and tests never touch the SDK directly."""
 
 from collections.abc import AsyncIterator
-from typing import Any, Protocol, TypeVar
+from typing import Any, Protocol, TypeVar, cast
 
 import anthropic
 import structlog
@@ -64,7 +64,7 @@ class AnthropicLLM:
                 max_tokens=max_tokens,
                 system=system,  # type: ignore[arg-type]
                 messages=messages,  # type: ignore[arg-type]
-                output_config={"effort": effort},  # type: ignore[typeddict-item]
+                output_config=cast(Any, {"effort": effort}),
                 **self._fallback_kwargs(model),
             ) as stream:
                 async for text in stream.text_stream:
@@ -101,9 +101,9 @@ class AnthropicLLM:
                 model=model,
                 max_tokens=max_tokens,
                 system=system,
-                messages=[{"role": "user", "content": user}],  # type: ignore[typeddict-item]
+                messages=cast(Any, [{"role": "user", "content": user}]),
                 output_format=schema,
-                output_config={"effort": "medium"},  # type: ignore[typeddict-item]
+                output_config=cast(Any, {"effort": "medium"}),
             )
         except anthropic.APIConnectionError as e:
             raise LLMError(f"connection error: {e}") from e

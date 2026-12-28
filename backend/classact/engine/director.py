@@ -8,13 +8,14 @@ import re
 from datetime import datetime
 
 from classact.models.lesson import PersonaId
-from classact.models.rehearsal import DirectorDecision, RehearsalState, Turn, utcnow
+from classact.models.rehearsal import DirectorDecision, Intent, RehearsalState, Turn, utcnow
 
 MIN_GAP_S = 8.0
 SILENCE_GAP_S = 55.0
 KHOA_COOLDOWN_S = 100.0
 NEW_TERM_MIN_GAP_S = 18.0
 
+_INVITE_INTENT: dict[PersonaId, Intent] = {"minh": "why", "lan": "clarify", "khoa": "offtopic"}
 _NAMED = re.compile(r"\b(minh|lan|khoa)\b", re.IGNORECASE)
 _INVITE = re.compile(
     r"\b(any (more )?questions?|(do|does) (you|everyone|everybody|anyone) (have (any )?questions|understand)"
@@ -25,7 +26,9 @@ _INVITE = re.compile(
 _GREETING = re.compile(
     r"\b(good (morning|afternoon)|hello (class|everyone)|hi (class|everyone))\b", re.IGNORECASE
 )
-_QUESTION_START = re.compile(r"^(what|why|how|who|which|where|when|can|could|do|does|is|are)\b", re.IGNORECASE)
+_QUESTION_START = re.compile(
+    r"^(what|why|how|who|which|where|when|can|could|do|does|is|are)\b", re.IGNORECASE
+)
 
 
 def _words(text: str) -> int:
@@ -67,7 +70,7 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
     named = _NAMED.search(text)
     if named:
         persona: PersonaId = named.group(1).lower()  # type: ignore[assignment]
-        intent = "answer" if text.rstrip().endswith("?") or _QUESTION_START.search(text) else "ack"
+        intent: Intent = "answer" if text.rstrip().endswith("?") or _QUESTION_START.search(text) else "ack"
         return DirectorDecision(
             speak=True,
             persona=persona,
@@ -78,7 +81,11 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
 
     if not state.turns[:-1] and _GREETING.search(text):
         return DirectorDecision(
-            speak=True, persona="minh", intent="ack", trigger="teacher_question", reason="class greets the teacher"
+            speak=True,
+            persona="minh",
+            intent="ack",
+            trigger="teacher_question",
+            reason="class greets the teacher",
         )
 
     if _INVITE.search(text):
@@ -86,11 +93,11 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
         if since_student < KHOA_COOLDOWN_S and state.persona_turns.get("khoa", 0) > 0:
             candidates = ["minh", "lan"]
         persona = _least_used(state, candidates)
-        intent = {"minh": "why", "lan": "clarify", "khoa": "offtopic"}[persona]
+        invite_intent = _INVITE_INTENT[persona]
         return DirectorDecision(
             speak=True,
             persona=persona,
-            intent=intent,  # type: ignore[arg-type]
+            intent=invite_intent,
             trigger="invited_questions",
             reason="teacher invited questions",
         )
@@ -99,12 +106,18 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
         asker = previous.speaker
         if asker == "lan":
             return DirectorDecision(
-                speak=True, persona="lan", intent="ack", trigger="answered_student",
+                speak=True,
+                persona="lan",
+                intent="ack",
+                trigger="answered_student",
                 reason="teacher answered Lan; she confirms whether it is clearer now",
             )
         if asker == "minh" and state.persona_turns.get("minh", 0) % 2 == 1:
             return DirectorDecision(
-                speak=True, persona="minh", intent="follow_up", trigger="answered_student",
+                speak=True,
+                persona="minh",
+                intent="follow_up",
+                trigger="answered_student",
                 reason="teacher answered Minh; he pushes with one follow-up",
             )
         return DirectorDecision(speak=False, reason=f"teacher answered {asker}; let the teacher continue")
@@ -130,7 +143,10 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
     if (text.endswith("?") or _QUESTION_START.search(text)) and since_student >= MIN_GAP_S:
         persona = _least_used(state, ["minh", "khoa", "lan"])
         return DirectorDecision(
-            speak=True, persona=persona, intent="answer", trigger="teacher_question",
+            speak=True,
+            persona=persona,
+            intent="answer",
+            trigger="teacher_question",
             reason="teacher asked the class a question",
         )
 
@@ -146,7 +162,10 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
                 reason=f"{since_student:.0f}s of lecture without student voice; Khoa gets restless",
             )
         return DirectorDecision(
-            speak=True, persona="lan", intent="clarify", trigger="silence_gap",
+            speak=True,
+            persona="lan",
+            intent="clarify",
+            trigger="silence_gap",
             reason=f"{since_student:.0f}s of lecture; Lan has lost the thread",
         )
 

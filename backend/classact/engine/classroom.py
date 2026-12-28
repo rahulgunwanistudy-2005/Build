@@ -29,7 +29,9 @@ def extract_teacher_text(body: dict[str, Any]) -> tuple[str, int | None]:
         if isinstance(content, str):
             return content.strip(), turn_id
         if isinstance(content, list):
-            text = " ".join(p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text")
+            text = " ".join(
+                p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"
+            )
             return text.strip(), turn_id
     return "", None
 
@@ -52,8 +54,14 @@ class Classroom:
 
         decided_ms = (time.perf_counter() - t0) * 1000
         self._store.publish(EngineEvent(type="decision", rehearsal_id=state.rehearsal_id, decision=decision))
-        log.info("director.decision", rehearsal=state.rehearsal_id, speak=decision.speak,
-                 persona=decision.persona, trigger=decision.trigger, decided_ms=round(decided_ms, 2))
+        log.info(
+            "director.decision",
+            rehearsal=state.rehearsal_id,
+            speak=decision.speak,
+            persona=decision.persona,
+            trigger=decision.trigger,
+            decided_ms=round(decided_ms, 2),
+        )
 
         if not decision.speak or not decision.persona:
             metrics = TurnMetrics(agora_turn_id=turn_id, decided_ms=decided_ms)
@@ -93,12 +101,20 @@ class Classroom:
 
         line = "".join(parts).strip()
         total_ms = (time.perf_counter() - t0) * 1000
-        metrics = TurnMetrics(agora_turn_id=turn_id, decided_ms=decided_ms, first_token_ms=first_token_ms,
-                              total_ms=total_ms, model=self._model)
+        metrics = TurnMetrics(
+            agora_turn_id=turn_id,
+            decided_ms=decided_ms,
+            first_token_ms=first_token_ms,
+            total_ms=total_ms,
+            model=self._model,
+        )
         state.metrics.append(metrics)
         if line:
-            state.turns.append(Turn(speaker=persona.id, text=line, agora_turn_id=turn_id))
+            state.turns.append(
+                Turn(speaker=persona.id, text=line, agora_turn_id=turn_id, intent=decision.intent)
+            )
             state.persona_turns[persona.id] = state.persona_turns.get(persona.id, 0) + 1
-            self._store.publish(EngineEvent(type="utterance", rehearsal_id=state.rehearsal_id,
-                                            persona=persona.id, text=line))
+            self._store.publish(
+                EngineEvent(type="utterance", rehearsal_id=state.rehearsal_id, persona=persona.id, text=line)
+            )
         self._store.publish(EngineEvent(type="metrics", rehearsal_id=state.rehearsal_id, metrics=metrics))

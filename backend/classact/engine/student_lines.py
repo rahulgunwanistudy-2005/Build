@@ -50,7 +50,11 @@ def turn_prompt(state: RehearsalState, decision: DirectorDecision) -> str:
     transcript = "\n".join(
         f"{'Teacher' if t.speaker == 'teacher' else PERSONAS[t.speaker].name}: {t.text}" for t in recent
     )
-    stage = state.pack.stages[min(state.stage_index, len(state.pack.stages) - 1)].name if state.pack.stages else ""
+    stage = (
+        state.pack.stages[min(state.stage_index, len(state.pack.stages) - 1)].name
+        if state.pack.stages
+        else ""
+    )
     focus = f"\nFocus on the term: {decision.target_term}." if decision.target_term else ""
     return (
         f"Current stage: {stage}.\nRecent class transcript:\n{transcript}\n\n"

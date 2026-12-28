@@ -11,8 +11,32 @@ import unicodedata
 _VI_LETTERS = set("ăâđêôơưĂÂĐÊÔƠƯ")
 _TONE_MARKS = {"\u0300", "\u0301", "\u0303", "\u0309", "\u0323"}
 _VI_UNACCENTED = {
-    "anh", "chi", "em", "thi", "ma", "nha", "nhe", "nhi", "roi", "vay", "con", "cac", "cho", "trong", "khong",
-    "duoc", "la", "va", "co", "di", "oi", "ha", "u", "a", "o", "e",
+    "anh",
+    "chi",
+    "em",
+    "thi",
+    "ma",
+    "nha",
+    "nhe",
+    "nhi",
+    "roi",
+    "vay",
+    "con",
+    "cac",
+    "cho",
+    "trong",
+    "khong",
+    "duoc",
+    "la",
+    "va",
+    "co",
+    "di",
+    "oi",
+    "ha",
+    "u",
+    "a",
+    "o",
+    "e",
 }
 _EN_SHORT_OK = {"a", "i", "o"}
 _WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?", re.UNICODE)
@@ -26,9 +50,7 @@ def is_vietnamese_word(word: str) -> bool:
     if any(ch in _VI_LETTERS for ch in word):
         return True
     decomposed = unicodedata.normalize("NFD", word)
-    if any(ch in _TONE_MARKS for ch in decomposed):
-        return True
-    return False
+    return any(ch in _TONE_MARKS for ch in decomposed)
 
 
 def words(text: str) -> list[str]:

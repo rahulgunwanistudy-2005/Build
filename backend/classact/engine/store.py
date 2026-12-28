@@ -7,6 +7,7 @@ rehearsals are persisted through the repository in integrations/supabase.py.
 import asyncio
 from collections import defaultdict
 
+from classact.engine.report import AudioSummary
 from classact.models.rehearsal import EngineEvent, RehearsalState
 
 _MAX_QUEUE = 256
@@ -17,6 +18,7 @@ class RehearsalStore:
         self._states: dict[str, RehearsalState] = {}
         self._subscribers: dict[str, set[asyncio.Queue[EngineEvent]]] = defaultdict(set)
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self.audio: dict[str, AudioSummary] = defaultdict(AudioSummary)
 
     def put(self, state: RehearsalState) -> None:
         self._states[state.rehearsal_id] = state
@@ -30,6 +32,7 @@ class RehearsalStore:
     def drop(self, rehearsal_id: str) -> None:
         self._states.pop(rehearsal_id, None)
         self._locks.pop(rehearsal_id, None)
+        self.audio.pop(rehearsal_id, None)
 
     def subscribe(self, rehearsal_id: str) -> asyncio.Queue[EngineEvent]:
         q: asyncio.Queue[EngineEvent] = asyncio.Queue(maxsize=_MAX_QUEUE)

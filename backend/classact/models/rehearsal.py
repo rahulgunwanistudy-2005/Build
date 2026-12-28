@@ -28,6 +28,7 @@ class Turn(BaseModel):
     text: str
     at: datetime = Field(default_factory=utcnow)
     agora_turn_id: int | None = None
+    intent: Intent | None = None
 
 
 class DirectorDecision(BaseModel):
@@ -85,6 +86,7 @@ class RehearsalState(BaseModel):
     teacher_uid: int
     agent_uid: int
     agent_id: str | None = None
+    owner_id: str | None = None
     tts_vendor: str = "minimax"
     started_at: datetime = Field(default_factory=utcnow)
     ended_at: datetime | None = None

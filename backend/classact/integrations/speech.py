@@ -66,8 +66,14 @@ _TICKS_PER_MS = 10_000
 
 def parse_assessment(payload: dict[str, Any]) -> Assessment:
     if payload.get("RecognitionStatus") != "Success" or not payload.get("NBest"):
-        return Assessment(text="", accuracy=None, fluency=None, prosody=None, words=[],
-                          duration_ms=int(payload.get("Duration", 0)) // _TICKS_PER_MS)
+        return Assessment(
+            text="",
+            accuracy=None,
+            fluency=None,
+            prosody=None,
+            words=[],
+            duration_ms=int(payload.get("Duration", 0)) // _TICKS_PER_MS,
+        )
     best = payload["NBest"][0]
     pa = best.get("PronunciationAssessment", {})
     words: list[AssessedWord] = []
@@ -81,8 +87,10 @@ def parse_assessment(payload: dict[str, Any]) -> Assessment:
                 offset_ms=int(w.get("Offset", 0)) // _TICKS_PER_MS,
                 duration_ms=int(w.get("Duration", 0)) // _TICKS_PER_MS,
                 phonemes=[
-                    Phoneme(phoneme=p.get("Phoneme", ""),
-                            accuracy=float(p.get("PronunciationAssessment", {}).get("AccuracyScore", 0.0)))
+                    Phoneme(
+                        phoneme=p.get("Phoneme", ""),
+                        accuracy=float(p.get("PronunciationAssessment", {}).get("AccuracyScore", 0.0)),
+                    )
                     for p in w.get("Phonemes", [])
                 ],
             )
@@ -108,8 +116,10 @@ class AzureSpeech:
         return bool(self._key)
 
     def _stt_url(self) -> str:
-        return (f"https://{self._region}.stt.speech.microsoft.com/speech/recognition/conversation/"
-                "cognitiveservices/v1")
+        return (
+            f"https://{self._region}.stt.speech.microsoft.com/speech/recognition/conversation/"
+            "cognitiveservices/v1"
+        )
 
     def _check(self, wav: bytes) -> None:
         if not self._key:
@@ -120,8 +130,12 @@ class AzureSpeech:
             raise SpeechError("audio longer than 60 s")
 
     async def _post_stt(self, wav: bytes, params: dict[str, str], extra: dict[str, str]) -> dict[str, Any]:
-        headers = {"Ocp-Apim-Subscription-Key": self._key, "Content-Type": WAV_CONTENT_TYPE,
-                   "Accept": "application/json", **extra}
+        headers = {
+            "Ocp-Apim-Subscription-Key": self._key,
+            "Content-Type": WAV_CONTENT_TYPE,
+            "Accept": "application/json",
+            **extra,
+        }
         try:
             r = await self._http.post(self._stt_url(), params=params, headers=headers, content=wav)
         except httpx.HTTPError as e:
@@ -151,18 +165,25 @@ class AzureSpeech:
             "EnableProsodyAssessment": True,
         }
         header = base64.b64encode(json.dumps(config).encode()).decode()
-        data = await self._post_stt(wav, {"language": "en-US", "format": "detailed"},
-                                    {"Pronunciation-Assessment": header})
+        data = await self._post_stt(
+            wav, {"language": "en-US", "format": "detailed"}, {"Pronunciation-Assessment": header}
+        )
         return parse_assessment(data)
 
     async def synthesize(self, text: str, voice: str, rate: str = "-5%") -> bytes:
         if not self._key:
             raise SpeechError("Azure Speech is not configured")
         lang = "-".join(voice.split("-")[:2])
-        ssml = (f"<speak version='1.0' xml:lang='{lang}'><voice name='{voice}'>"
-                f"<prosody rate='{rate}'>{escape(text)}</prosody></voice></speak>")
-        headers = {"Ocp-Apim-Subscription-Key": self._key, "Content-Type": "application/ssml+xml",
-                   "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "classact"}
+        ssml = (
+            f"<speak version='1.0' xml:lang='{lang}'><voice name='{voice}'>"
+            f"<prosody rate='{rate}'>{escape(text)}</prosody></voice></speak>"
+        )
+        headers = {
+            "Ocp-Apim-Subscription-Key": self._key,
+            "Content-Type": "application/ssml+xml",
+            "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+            "User-Agent": "classact",
+        }
         url = f"https://{self._region}.tts.speech.microsoft.com/cognitiveservices/v1"
         try:
             r = await self._http.post(url, headers=headers, content=ssml.encode())

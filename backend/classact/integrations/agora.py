@@ -56,12 +56,17 @@ def build_join_body(spec: AgentSpec, token: str) -> dict[str, Any]:
             "turn_detection": {
                 "mode": "default",
                 "config": {
-                    "start_of_speech": {"mode": "vad", "vad_config": {"interrupt_duration_ms": 200,
-                                                                      "prefix_padding_ms": 600}},
+                    "start_of_speech": {
+                        "mode": "vad",
+                        "vad_config": {"interrupt_duration_ms": 200, "prefix_padding_ms": 600},
+                    },
                     "end_of_speech": {
                         "mode": "semantic",
-                        "semantic_config": {"silence_duration_ms": 400, "max_wait_ms": 2500,
-                                            "pause_state_enabled": True},
+                        "semantic_config": {
+                            "silence_duration_ms": 400,
+                            "max_wait_ms": 2500,
+                            "pause_state_enabled": True,
+                        },
                     },
                 },
             },

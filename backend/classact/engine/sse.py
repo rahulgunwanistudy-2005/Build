@@ -34,7 +34,9 @@ class CompletionStream:
 
     def metadata(self, metadata: dict[str, Any]) -> str:
         """Agora-specific first packet: controls interruptability and per-response TTS params."""
-        return _frame({"id": self.id, "object": "chat.completion.custom_metadata", "choices": [], "metadata": metadata})
+        return _frame(
+            {"id": self.id, "object": "chat.completion.custom_metadata", "choices": [], "metadata": metadata}
+        )
 
     def role(self) -> str:
         return self._chunk({"role": "assistant", "content": ""})

@@ -15,26 +15,52 @@ def photosynthesis_pack() -> LessonPack:
             Stage(name="Presentation", minutes=15, goal="Explain the equation", phrases=["Look at this."]),
         ],
         terms=[
-            Term(term="chlorophyll", ipa="/ˈklɔːrəfɪl/", vietnamese="diệp lục",
-                 definition="The green pigment that absorbs light.", example="Chlorophyll is green."),
-            Term(term="glucose", ipa="/ˈɡluːkoʊs/", vietnamese="glucôzơ",
-                 definition="A sugar plants make.", example="Plants store glucose."),
-            Term(term="carbon dioxide", ipa="/ˌkɑːrbən daɪˈɑːksaɪd/", vietnamese="khí cacbonic",
-                 definition="A gas plants take in.", example="Leaves take in carbon dioxide."),
+            Term(
+                term="chlorophyll",
+                ipa="/ˈklɔːrəfɪl/",
+                vietnamese="diệp lục",
+                definition="The green pigment that absorbs light.",
+                example="Chlorophyll is green.",
+            ),
+            Term(
+                term="glucose",
+                ipa="/ˈɡluːkoʊs/",
+                vietnamese="glucôzơ",
+                definition="A sugar plants make.",
+                example="Plants store glucose.",
+            ),
+            Term(
+                term="carbon dioxide",
+                ipa="/ˌkɑːrbən daɪˈɑːksaɪd/",
+                vietnamese="khí cacbonic",
+                definition="A gas plants take in.",
+                example="Leaves take in carbon dioxide.",
+            ),
         ],
         likely_questions=[
-            LikelyQuestion(persona="minh", stage="Presentation", question="Why are leaves green?",
-                           answer_hint="Chlorophyll reflects green light."),
+            LikelyQuestion(
+                persona="minh",
+                stage="Presentation",
+                question="Why are leaves green?",
+                answer_hint="Chlorophyll reflects green light.",
+            ),
         ],
         misconceptions=[Misconception(misconception="Plants eat soil", correction="They make food.")],
     )
 
 
-def make_state(turns: list[tuple[Speaker, str, float]] | None = None, started_s_ago: float = 300) -> RehearsalState:
+def make_state(
+    turns: list[tuple[Speaker, str, float]] | None = None, started_s_ago: float = 300
+) -> RehearsalState:
     """turns: (speaker, text, seconds_ago)."""
     now = utcnow()
     state = RehearsalState(
-        rehearsal_id="r1", lesson_id="l1", pack=photosynthesis_pack(), channel="c", teacher_uid=1, agent_uid=2,
+        rehearsal_id="r1",
+        lesson_id="l1",
+        pack=photosynthesis_pack(),
+        channel="c",
+        teacher_uid=1,
+        agent_uid=2,
         started_at=now - timedelta(seconds=started_s_ago),
     )
     for speaker, text, ago in turns or []:
