@@ -83,3 +83,10 @@ def test_common_invitations_are_recognised() -> None:
         s = make_state([("minh", "Why?", 5), ("teacher", line, 0)])
         d = decide(s, line)
         assert d.speak and d.trigger == "invited_questions", line
+
+
+def test_misheard_student_names_still_count_as_naming() -> None:
+    for line, who in (("Koa. What do you think plants need?", "khoa"), ("Ming, why is that?", "minh")):
+        s = make_state([("teacher", line, 0)])
+        d = decide(s, line)
+        assert d.speak and d.persona == who and d.trigger == "named_student", line

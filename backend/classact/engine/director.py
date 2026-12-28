@@ -16,7 +16,18 @@ KHOA_COOLDOWN_S = 100.0
 NEW_TERM_MIN_GAP_S = 18.0
 
 _INVITE_INTENT: dict[PersonaId, Intent] = {"minh": "why", "lan": "clarify", "khoa": "offtopic"}
-_NAMED = re.compile(r"\b(minh|lan|khoa)\b", re.IGNORECASE)
+# English speech recognition often respells the Vietnamese names ("Koa" for Khoa).
+_NAME_VARIANTS: dict[str, PersonaId] = {
+    "minh": "minh",
+    "ming": "minh",
+    "lan": "lan",
+    "lahn": "lan",
+    "khoa": "khoa",
+    "koa": "khoa",
+    "kwa": "khoa",
+    "khwa": "khoa",
+}
+_NAMED = re.compile(rf"\b({'|'.join(_NAME_VARIANTS)})\b", re.IGNORECASE)
 _INVITE = re.compile(
     r"\b(any (more |other )?questions?|(do|does) (you|everyone|everybody|anyone|anybody) (have (any |a )?questions?|understand)"
     r"|is (that|everything|it) clear|questions so far|who can (tell|explain|answer|guess)|can anyone"
@@ -69,7 +80,7 @@ def decide(state: RehearsalState, teacher_text: str, now: datetime | None = None
 
     named = _NAMED.search(text)
     if named:
-        persona: PersonaId = named.group(1).lower()  # type: ignore[assignment]
+        persona = _NAME_VARIANTS[named.group(1).lower()]
         intent: Intent = "answer" if text.rstrip().endswith("?") or _QUESTION_START.search(text) else "ack"
         return DirectorDecision(
             speak=True,

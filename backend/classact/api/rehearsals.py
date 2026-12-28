@@ -122,7 +122,7 @@ async def start_agent(request: Request, rehearsal_id: str, container: C) -> Agen
         llm_url=f"{s.public_api_base_url.rstrip('/')}/v1/llm/{rehearsal_id}/chat/completions",
         llm_api_key=s.llm_shared_secret.get_secret_value(),
         tts=tts,
-        asr_keywords=[t.term for t in state.pack.terms],
+        asr_keywords=[t.term for t in state.pack.terms] + [p.name for p in PERSONAS.values()],
     )
     try:
         state.agent_id = await container.agora.start_agent(spec)
