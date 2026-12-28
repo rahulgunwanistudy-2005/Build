@@ -137,6 +137,8 @@ async def test_demo_merges_this_devices_rehearsals(client: tuple[httpx.AsyncClie
     body = (await c.get("/v1/school/demo?mine=r1,unknown")).json()
     guest = [t for t in body["teachers"] if t["id"] == "guest"]
     assert guest and guest[0]["latest"] == 71.0 and guest[0]["band"] == "Nearly"
+    assert body["teachers"][0]["id"] == "guest"
+    assert sum(body["counts"].values()) == 27  # school-wide numbers exclude the guest
 
 
 async def test_asymmetric_supabase_tokens_are_verified_with_jwks(

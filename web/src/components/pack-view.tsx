@@ -55,7 +55,7 @@ export function PackView({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start">
           <Sheet className="p-6">
             <h2 className="text-xl font-bold">{t("pack.terms")}</h2>
             <p className="mt-1 text-sm text-ink-soft">{t("pack.terms.hint")}</p>

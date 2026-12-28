@@ -102,6 +102,7 @@ export interface DimensionScore {
   score: number;
   weight: number;
   detail: string;
+  neutral?: boolean;
 }
 export interface QuestionOutcome {
   persona: string;

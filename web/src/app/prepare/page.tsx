@@ -13,7 +13,7 @@ export default function PreparePage() {
   const { token } = useAuth();
   const router = useRouter();
   const ids = { title: useId(), subject: useId(), grade: useId(), plan: useId(), planHint: useId(), file: useId() };
-  const [form, setForm] = useState({ title: "", subject: "Biology", grade: "Grade 7", text: "" });
+  const [form, setForm] = useState({ title: "", subject: "", grade: "", text: "" });
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +75,7 @@ export default function PreparePage() {
                   id={ids.subject}
                   className={input}
                   value={form.subject}
+                  placeholder={t("prep.placeholder.subject")}
                   maxLength={80}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 />
@@ -85,6 +86,7 @@ export default function PreparePage() {
                   id={ids.grade}
                   className={input}
                   value={form.grade}
+                  placeholder={t("prep.placeholder.grade")}
                   maxLength={40}
                   onChange={(e) => setForm({ ...form, grade: e.target.value })}
                 />

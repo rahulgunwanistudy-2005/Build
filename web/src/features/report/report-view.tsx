@@ -15,23 +15,59 @@ function scoreColor(acc: number): string {
 }
 
 function RedPenScore({ value, band }: { value: number; band: string }) {
+  const shown = Math.round(value);
   return (
-    <div className="relative grid h-40 w-52 place-items-center">
-      <svg aria-hidden viewBox="0 0 200 150" className="absolute inset-0 h-full w-full text-redpen">
-        <path
-          d="M30 80 C 25 30, 160 18, 178 62 C 196 108, 70 140, 34 104 C 20 90, 40 60, 80 50"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="text-center">
-        <span className="chalk block text-6xl leading-none text-redpen">{Math.round(value)}</span>
-        <span className="chalk text-xl text-redpen">{band}</span>
+    <div className="shrink-0 text-center" role="img" aria-label={`${shown} / 100, ${band}`}>
+      <div className="relative grid h-24 w-32 place-items-center sm:h-28 sm:w-36">
+        <svg aria-hidden viewBox="0 0 200 150" className="absolute inset-0 h-full w-full text-redpen">
+          <path
+            d="M30 80 C 25 30, 160 18, 178 62 C 196 108, 70 140, 34 104 C 20 90, 40 60, 80 50"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span aria-hidden className="chalk text-5xl leading-none text-redpen sm:text-6xl">
+          {shown}
+        </span>
       </div>
+      <span aria-hidden className="chalk block text-lg text-redpen">
+        {band}
+      </span>
     </div>
   );
+}
+
+type T = ReturnType<typeof useI18n>["t"];
+
+function dimensionLabel(key: string, fallback: string, t: T): string {
+  if (key === "terms" || key === "questions" || key === "english" || key === "delivery") return t(`report.dim.${key}`);
+  return fallback;
+}
+
+/** Built from the report's own numbers so it reads in the chosen language. */
+function dimensionDetail(key: string, fallback: string, r: ReadinessReport, t: T): string {
+  const pct = Math.round((r.english_ratio ?? 0) * 100);
+  switch (key) {
+    case "terms":
+      return t("report.detail.terms", { clear: r.terms_clear, total: r.terms_total });
+    case "questions":
+      return r.questions_asked
+        ? t("report.detail.questions", { answered: r.questions_answered_in_english, asked: r.questions_asked })
+        : t("report.detail.questions.none");
+    case "english":
+      return t(r.english_source === "audio" ? "report.detail.english.audio" : "report.detail.english.transcript", {
+        pct,
+      });
+    case "delivery":
+      return t("report.detail.delivery", {
+        pace: r.wpm ? t("report.detail.pace", { wpm: Math.round(r.wpm) }) : t("report.detail.pace.none"),
+        pauses: r.long_pauses,
+      });
+    default:
+      return fallback;
+  }
 }
 
 export function ReportView({ id }: { id: string }) {
@@ -73,40 +109,49 @@ export function ReportView({ id }: { id: string }) {
     <div className="notebook margin-rule">
       <div className="mx-auto max-w-5xl px-5 py-12">
         <Sheet className="p-6 sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-8">
+          <div className="flex items-start justify-between gap-6">
             <div>
               <h1 className="text-4xl font-extrabold tracking-tight">{t("report.title")}</h1>
               <p className="mt-2 text-lg text-ink-soft">
                 {t("report.overall")}: <strong className="text-ink">{t(`report.band.${report.band}`)}</strong>
               </p>
-              <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-5">
-                {stats.map((s) => (
-                  <div key={s.label}>
-                    <dt className="text-xs text-ink-soft">{s.label}</dt>
-                    <dd className="text-xl font-semibold tabular-nums">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
             </div>
             <RedPenScore value={report.overall} band={t(`report.band.${report.band}`)} />
           </div>
+          <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-grid pt-6 sm:grid-cols-5">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt className="text-xs text-ink-soft">{s.label}</dt>
+                <dd className="text-xl font-semibold tabular-nums">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <ul className="mt-10 space-y-4">
             {report.dimensions.map((d) => (
-              <li key={d.key} className="grid gap-2 sm:grid-cols-[12rem_1fr_3.5rem] sm:items-center">
+              <li
+                key={d.key}
+                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 sm:grid-cols-[13rem_1fr_3.5rem] sm:items-center"
+              >
                 <span className="font-semibold">
-                  {d.label} <span className="text-sm font-normal text-ink-soft">({d.weight}%)</span>
+                  {dimensionLabel(d.key, d.label, t)}{" "}
+                  <span className="text-sm font-normal text-ink-soft">({d.weight}%)</span>
                 </span>
-                <div>
+                <span className="text-right text-lg font-semibold tabular-nums sm:order-last">
+                  {Math.round(d.score)}
+                </span>
+                <div className="col-span-2 sm:col-span-1">
                   <div className="h-3 rounded-full bg-paper-deep">
                     <div
                       className="h-3 rounded-full"
-                      style={{ width: `${d.score}%`, backgroundColor: scoreColor(d.score) }}
+                      style={{
+                        width: `${d.score}%`,
+                        backgroundColor: d.neutral ? "var(--color-ink-soft)" : scoreColor(d.score),
+                      }}
                     />
                   </div>
-                  <p className="mt-1 text-sm text-ink-soft">{d.detail}</p>
+                  <p className="mt-1 text-sm text-ink-soft">{dimensionDetail(d.key, d.detail, report, t)}</p>
                 </div>
-                <span className="text-right text-lg font-semibold tabular-nums">{Math.round(d.score)}</span>
               </li>
             ))}
           </ul>

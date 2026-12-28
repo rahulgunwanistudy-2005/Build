@@ -87,8 +87,9 @@ function TeacherRow({ row }: { row: DashboardTeacher }) {
     <tr className={`border-t border-grid ${guest ? "bg-sun/25" : ""}`}>
       <th scope="row" className="py-3 pr-4 text-left font-semibold">
         {guest ? t("school.you") : row.name}
+        <span className="block text-sm font-normal text-ink-soft sm:hidden">{row.subject}</span>
       </th>
-      <td className="py-3 pr-4 text-ink-soft">{row.subject}</td>
+      <td className="hidden py-3 pr-4 text-ink-soft sm:table-cell">{row.subject}</td>
       <td className="py-3 pr-4">
         {row.latest === null || row.band === null ? (
           <span className="text-sm text-ink-soft">{t("school.unrehearsed")}</span>
@@ -108,10 +109,10 @@ function TeacherRow({ row }: { row: DashboardTeacher }) {
           label={t("school.trend.label", { values: row.trend.map(Math.round).join(", ") })}
         />
       </td>
-      <td className="py-3 pr-4 text-right tabular-nums">
+      <td className="hidden py-3 pr-4 text-right tabular-nums md:table-cell">
         {row.english_ratio === null ? "–" : `${Math.round(row.english_ratio * 100)}%`}
       </td>
-      <td className="py-3 text-right tabular-nums">{row.rehearsals}</td>
+      <td className="hidden py-3 text-right tabular-nums md:table-cell">{row.rehearsals}</td>
     </tr>
   );
 }
@@ -206,13 +207,13 @@ export function SchoolView() {
 
         <Sheet className="mt-8 overflow-x-auto p-6">
           <h2 className="text-xl font-bold">{t("school.teachers")}</h2>
-          <table className="mt-4 w-full min-w-[44rem] border-collapse">
+          <table className="mt-4 w-full border-collapse">
             <thead>
               <tr className="text-left text-xs text-ink-soft">
                 <th scope="col" className="pb-2 font-medium">
                   {t("school.col.teacher")}
                 </th>
-                <th scope="col" className="pb-2 font-medium">
+                <th scope="col" className="hidden pb-2 font-medium sm:table-cell">
                   {t("school.col.subject")}
                 </th>
                 <th scope="col" className="pb-2 font-medium">
@@ -221,10 +222,10 @@ export function SchoolView() {
                 <th scope="col" className="pb-2 font-medium">
                   {t("school.col.trend")}
                 </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                <th scope="col" className="hidden pb-2 text-right font-medium md:table-cell">
                   {t("school.col.english")}
                 </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                <th scope="col" className="hidden pb-2 text-right font-medium md:table-cell">
                   {t("school.col.rehearsals")}
                 </th>
               </tr>

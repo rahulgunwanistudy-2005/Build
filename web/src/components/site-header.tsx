@@ -38,7 +38,8 @@ export function LangToggle({ onBoard = false }: { onBoard?: boolean }) {
           : "border-ink/15 text-ink-soft hover:border-violet hover:text-violet"
       }`}
     >
-      {t("lang.toggle")}
+      <span className="sm:hidden">{t("lang.toggle.short")}</span>
+      <span className="hidden sm:inline">{t("lang.toggle")}</span>
     </button>
   );
 }
@@ -62,13 +63,14 @@ function HeaderBar({ pathname }: { pathname: string }) {
   const { session, signOut, configured } = useAuth();
   if (pathname.startsWith("/rehearse")) return null;
 
-  const link = (href: string, label: string) => (
+  const link = (href: string, label: string, short = label) => (
     <Link
       href={href}
       aria-current={pathname.startsWith(href) ? "page" : undefined}
       className="rounded px-1 text-sm font-medium text-ink-soft hover:text-violet aria-[current=page]:text-violet aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
     >
-      {label}
+      <span className="sm:hidden">{short}</span>
+      <span className="hidden sm:inline">{label}</span>
     </Link>
   );
 
@@ -78,9 +80,9 @@ function HeaderBar({ pathname }: { pathname: string }) {
         <Link href="/" className="rounded" aria-label="ClassAct home">
           <Wordmark />
         </Link>
-        <nav className="flex items-center gap-5" aria-label="Main">
-          {link("/prepare", t("nav.prepare"))}
-          {link("/school", t("nav.school"))}
+        <nav className="flex items-center gap-3 text-right sm:gap-5" aria-label="Main">
+          {link("/prepare", t("nav.prepare"), t("nav.prepare.short"))}
+          {link("/school", t("nav.school"), t("nav.school.short"))}
           {configured &&
             (session ? (
               <button type="button" onClick={signOut} className="text-sm font-medium text-ink-soft hover:text-violet">

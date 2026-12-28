@@ -54,10 +54,12 @@ async def demo(
         log.error("demo.load_failed", path=str(container.settings.demo_school_path), error=str(e))
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "demo data unavailable") from e
 
-    teachers = list(data["teachers"])
-    rehearsals = list(data["rehearsals"])
-    term_scores = list(data["term_scores"])
+    dashboard = build_dashboard(
+        data["school"], data["teachers"], data["rehearsals"], data["term_scores"], demo=True
+    )
 
+    # This device's own rehearsals appear as one highlighted row in the teacher table, but stay
+    # out of the school-wide counts, weekly trend and hardest terms, which describe the seeded school.
     ids = [i.strip() for i in mine.split(",") if i.strip()][:MAX_GUEST_REHEARSALS]
     guest_rows: list[dict[str, Any]] = []
     for rid in ids:
@@ -74,12 +76,8 @@ async def demo(
                 "english_ratio": report.get("english_ratio"),
             }
         )
-        term_scores.extend(
-            {"term": s["term"], "accuracy": s["accuracy"], "teacher_id": GUEST_ID}
-            for s in report["term_scores"]
-        )
     if guest_rows:
-        teachers.append({"id": GUEST_ID, "full_name": "", "subject": "", "role": "teacher"})
-        rehearsals.extend(guest_rows)
-
-    return build_dashboard(data["school"], teachers, rehearsals, term_scores, demo=True)
+        guest = {"id": GUEST_ID, "full_name": "", "subject": "", "role": "teacher"}
+        mine_only = build_dashboard(data["school"], [guest], guest_rows, [], demo=True)
+        dashboard.teachers.insert(0, mine_only.teachers[0])
+    return dashboard

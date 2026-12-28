@@ -79,7 +79,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
 
   const W = 640;
   const H = 280;
-  const pad = { l: 40, r: 56, t: 20, b: 36 };
+  const pad = { l: 44, r: 60, t: 24, b: 40 };
   const n = weekly.length;
   const x = (i: number) => pad.l + (n <= 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (n - 1));
   const y = (v: number) => pad.t + (1 - v / 100) * (H - pad.t - pad.b);
@@ -127,7 +127,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
           {[0, 20, 40, 60, 80, 100].map((v) => (
             <g key={v}>
               <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--color-board-line)" strokeWidth="1" />
-              <text x={pad.l - 10} y={y(v) + 4} textAnchor="end" className="fill-chalk-dim text-[12px] tabular-nums">
+              <text x={pad.l - 10} y={y(v) + 4} textAnchor="end" className="fill-chalk-dim text-[15px] tabular-nums">
                 {v}
               </text>
             </g>
@@ -148,14 +148,14 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
                 strokeDasharray="6 6"
                 strokeWidth="1.5"
               />
-              <text x={pad.l + 6} y={y(v) - 6} className="chalk fill-chalk-dim text-[15px]">
+              <text x={pad.l + 6} y={y(v) - 6} className="chalk fill-chalk-dim text-[18px]">
                 {label}
               </text>
             </g>
           ))}
           {weekly.map((p, i) =>
             i % Math.ceil(n / 6) === 0 || i === n - 1 ? (
-              <text key={p.week} x={x(i)} y={H - 12} textAnchor="middle" className="fill-chalk-dim text-[12px]">
+              <text key={p.week} x={x(i)} y={H - 12} textAnchor="middle" className="fill-chalk-dim text-[15px]">
                 {shortDate(p.week)}
               </text>
             ) : null,
@@ -183,7 +183,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
             />
           ))}
           {n > 0 && (
-            <text x={x(n - 1) + 10} y={y(weekly[n - 1].average) - 10} className="chalk fill-chalk text-[22px]">
+            <text x={x(n - 1) + 10} y={y(weekly[n - 1].average) - 10} className="chalk fill-chalk text-[26px]">
               {Math.round(weekly[n - 1].average)}
             </text>
           )}

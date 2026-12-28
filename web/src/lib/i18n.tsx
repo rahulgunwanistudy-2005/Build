@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { dictionary, type Lang, type MessageKey } from "./messages";
 
 type I18n = {
@@ -29,9 +37,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     window.localStorage.setItem(STORAGE_KEY, l);
-    document.documentElement.lang = l;
     listeners.forEach((cb) => cb());
   }, []);
+
+  // Keep <html lang> in step with the chosen language, including one restored from storage,
+  // so screen readers pronounce Vietnamese text as Vietnamese.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const t = useCallback(
     (key: MessageKey, vars?: Record<string, string | number>) => {

@@ -22,7 +22,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from classact.engine.alignment import TermScore
-from classact.engine.language import count_fillers, language_counts, words
+from classact.engine.language import count_fillers, language_counts
 from classact.models.lesson import LessonPack
 from classact.models.rehearsal import Turn
 
@@ -56,6 +56,7 @@ class DimensionScore(BaseModel):
     score: float  # 0-100 within the dimension
     weight: float
     detail: str
+    neutral: bool = False  # scored at the midpoint because there was nothing to measure
 
 
 class Drill(BaseModel):
@@ -167,15 +168,18 @@ def score(
             label="Subject terms",
             score=round(terms_dim, 1),
             weight=WEIGHTS["terms"],
-            detail=f"{terms_clear}/{terms_total} terms clear; mean accuracy {mean_acc:.0f}; "
-            f"coverage {coverage * 100:.0f}%",
+            detail=f"{terms_clear} of {terms_total} terms clear. Average accuracy {mean_acc:.0f}, "
+            f"{coverage * 100:.0f}% of your terms attempted",
         ),
         DimensionScore(
             key="questions",
             label="Student questions",
             score=round(questions_dim, 1),
+            neutral=not asked,
             weight=WEIGHTS["questions"],
-            detail=f"{answered:g}/{asked} answered in English" if asked else "no student questions",
+            detail=f"{answered:g} of {asked} answered in English"
+            if asked
+            else "No student questions this time, so this counts as neutral",
         ),
         DimensionScore(
             key="english",
@@ -193,9 +197,9 @@ def score(
             label="Delivery",
             score=delivery_dim,
             weight=WEIGHTS["delivery"],
-            detail=(f"{wpm:.0f} wpm" if wpm else "pace not measured")
-            + (f", {fillers_per_100:.1f} fillers/100 words" if fillers_per_100 is not None else "")
-            + f", {long_pause_count} long pauses",
+            detail=(f"{wpm:.0f} words a minute" if wpm else "Pace not measured")
+            + (f", {fillers_per_100:.1f} fillers per 100 words" if fillers_per_100 is not None else "")
+            + f", {long_pause_count} long {'pause' if long_pause_count == 1 else 'pauses'}",
         ),
     ]
     overall = round(sum(d.score * d.weight for d in dims) / 100.0, 1)
@@ -291,15 +295,18 @@ def build_drills(
                 body="Replace “um/uh” with a one-second pause; it sounds more confident.",
             )
         )
-    for word in words(" ".join(t.term for t in pack.terms)):
+    for term in pack.terms:
         if len(drills) >= 3:
             break
-        if not any(word.lower() in d.title.lower() for d in drills):
-            drills.append(
-                Drill(
-                    kind="pronunciation",
-                    title=f"Warm up with “{word}”",
-                    body=f"Say it in a sentence you will use tomorrow: {ipa.get(word.lower(), '')}",
-                )
-            )
+        if any(term.term.lower() in d.title.lower() for d in drills):
+            continue
+        target = f"Target {term.ipa}. " if term.ipa else ""
+        example = (
+            f"For example: “{term.example}”"
+            if term.example
+            else "Use it in a sentence from tomorrow's lesson."
+        )
+        drills.append(
+            Drill(kind="pronunciation", title=f"Warm up with “{term.term}”", body=f"{target}{example}")
+        )
     return drills[:3]
