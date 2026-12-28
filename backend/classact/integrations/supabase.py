@@ -83,7 +83,7 @@ class SupabaseRepository:
         return StoredPack(lesson_id=rows[0]["id"], source_hash=rows[0]["source_hash"], pack=rows[0]["pack"])
 
     async def teacher(self, user_id: str) -> dict[str, Any] | None:
-        rows = await self._req("GET", "teachers", params={"id": f"eq.{user_id}", "select": "*"})
+        rows = await self._req("GET", "teachers", params={"user_id": f"eq.{user_id}", "select": "*"})
         return rows[0] if rows else None
 
     async def save_rehearsal(self, record: dict[str, Any]) -> None:

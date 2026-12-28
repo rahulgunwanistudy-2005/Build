@@ -137,3 +137,36 @@ async def test_demo_merges_this_devices_rehearsals(client: tuple[httpx.AsyncClie
     body = (await c.get("/v1/school/demo?mine=r1,unknown")).json()
     guest = [t for t in body["teachers"] if t["id"] == "guest"]
     assert guest and guest[0]["latest"] == 71.0 and guest[0]["band"] == "Nearly"
+
+
+async def test_asymmetric_supabase_tokens_are_verified_with_jwks(
+    client: tuple[httpx.AsyncClient, Container], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from classact.api import auth
+
+    c, container = client
+    container.settings.supabase_url = "https://proj.supabase.co"
+    private = ec.generate_private_key(ec.SECP256R1())
+
+    class Key:
+        key = private.public_key()
+
+    class FakeJWKS:
+        def get_signing_key_from_jwt(self, _token: str) -> Key:
+            return Key()
+
+    monkeypatch.setattr(auth, "jwks_client", lambda _url: FakeJWKS())
+    claims = {
+        "sub": "p",
+        "aud": "authenticated",
+        "exp": int(time.time()) + 600,
+        "app_metadata": {"role": "principal"},
+    }
+    good = jwt.encode(claims, private, algorithm="ES256", headers={"kid": "k1"})
+    r = await c.get("/v1/school/dashboard", headers={"Authorization": f"Bearer {good}"})
+    assert r.status_code == 200
+    forged = jwt.encode(claims, ec.generate_private_key(ec.SECP256R1()), algorithm="ES256")
+    r = await c.get("/v1/school/dashboard", headers={"Authorization": f"Bearer {forged}"})
+    assert r.status_code == 401
