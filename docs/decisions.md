@@ -23,15 +23,15 @@ Not yet verified live. Spike checklist for when keys arrive:
 2. An empty completion (role chunk, then stop, no content): does the agent stay silent?
 3. Do the MiniMax voice IDs in `engine/personas.py` exist? They are unverified guesses; the Azure
    voices are standard neural voices.
-4. Measure Director decision time, Claude first token and Agora's TTS and ASR metrics for 20 turns.
+4. Measure Director decision time, LLM first token and Agora's TTS and ASR metrics for 20 turns.
 
-## D2. The Classroom Director is a rule policy; Claude writes the words
+## D2. The Classroom Director is a rule policy; the LLM writes the words
 
 **Choice.** `engine/director.py` decides *whether* a student speaks and *who*, using plain rules:
 answer a student by name, greet once, invite questions, follow up on answers, react to a new key
 term, ask when the teacher asks, and break long silences. Timing constants: 8 s minimum gap, 18 s
 before reacting to a new term, 55 s silence before Khoa goes off-topic, 100 s Khoa cooldown.
-Claude (`claude-sonnet-5-6`, low effort, 200 max tokens) only writes the chosen student's line.
+The LLM (Llama 3.3 70B on Groq, 200 max tokens; see D9) only writes the chosen student's line.
 
 **Why.** Rehearsal needs predictable pressure. A teacher must be able to finish a sentence
 without three students jumping in, and "Khoa heckles about once every couple of minutes" has to
@@ -66,7 +66,7 @@ first guesses that need tuning on real recordings.
 
 **Choice.** Python FastAPI on Render; Next.js on Vercel only renders the UI.
 
-**Why.** The custom LLM endpoint must hold a streaming response open while Claude streams, and
+**Why.** The custom LLM endpoint must hold a streaming response open while the LLM streams, and
 Agora calls it from its own servers, so it needs a stable public HTTPS host with no serverless
 cold-start or duration cap. Python also has the most direct path to the audio work (WAV handling,
 Azure REST, alignment). Dependency injection (`deps.Container`) lets every test run on fakes.
@@ -84,7 +84,7 @@ scale; Redis is the next step.
 
 ## D6. Lesson packs are structured output, cached by content hash
 
-**Choice.** `claude-opus-5-6` turns the lesson plan into a typed `LessonPack` (terms with IPA,
+**Choice.** The pack model (GPT-OSS 120B on Groq, see D9) turns the lesson plan into a typed `LessonPack` (terms with IPA,
 phrases per stage, likely questions, misconceptions) via structured output. Packs are keyed by a
 SHA-256 of the normalised input, so re-uploading the same plan returns instantly and costs nothing.
 
@@ -111,3 +111,23 @@ official MoET standard, and the app says so on every report.
   external call; JSON structured logs.
 - Reports are readable by anyone holding their id (16 random hex characters), so a teacher can
   share a link. That suits a demo; signed-in-only reports are a small change.
+
+## D9. Free open-weight models on Groq by default; Claude optional
+
+**Choice.** Every LLM call goes through one interface (`integrations/llm.py`). By default it's
+served by Groq's free tier through its OpenAI-compatible API (`integrations/openai_compat.py`):
+- **Llama 3.3 70B** (`llama-3.3-70b-versatile`) writes student lines, lifeline phrases and judges
+  answers. It has no hidden reasoning step, so the first token arrives fast enough for a voice turn.
+- **GPT-OSS 120B** (`openai/gpt-oss-120b`) builds lesson packs with strict JSON-schema decoding. If
+  strict mode rejects the schema, the adapter falls back to JSON mode and validates the reply itself.
+
+Setting `LLM_PROVIDER=anthropic` switches back to Claude with no engine changes.
+
+**Why.** The project should run at zero cost for a hackathon demo and for teachers trying it.
+Groq is free with a sign-up, needs no card, and is among the fastest hosts for first-token latency,
+which is what a live classroom turn waits on.
+
+**Trade-offs.** Free-tier rate limits are per minute and per day, so a busy demo can be throttled.
+A throttled student turn stays silent and the engine panel shows the error, rather than failing the
+rehearsal. Llama 3.3 is less nuanced than a frontier model at staying in character. Packs are
+cached by content hash, so each lesson plan costs one pack call.

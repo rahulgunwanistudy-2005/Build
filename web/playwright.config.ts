@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // End-to-end run against the real web app and the real FastAPI app with offline adapters
-// (OFFLINE_MODE=1): no Agora, Claude or Azure keys needed, so it runs in CI.
+// (OFFLINE_MODE=1): no Agora, LLM or Azure keys needed, so it runs in CI.
 const API_PORT = 8010;
 const WEB_PORT = 3100;
 

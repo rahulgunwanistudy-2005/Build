@@ -24,7 +24,7 @@ flowchart LR
     DASH[School dashboard]
   end
 
-  CLAUDE[(Claude<br/>Sonnet 5.6 lines<br/>Opus 5.6 packs<br/>Haiku 5.5 lifeline, judge)]
+  CLAUDE[(LLM on Groq free tier<br/>Llama 3.3 70B lines, lifeline, judge<br/>GPT-OSS 120B lesson packs)]
   AZURE[(Azure Speech<br/>pronunciation, STT, TTS)]
   DB[(Supabase<br/>Postgres with RLS, Auth)]
 
@@ -53,7 +53,7 @@ flowchart LR
 2. Agora calls the backend's custom LLM endpoint with the conversation so far.
 3. The Director records the teacher turn and decides, in microseconds, whether a student speaks
    and which one. If nobody should speak, it returns an empty completion and the class stays quiet.
-4. Otherwise the first SSE packet carries that student's voice (`tts_params`), and Claude streams
+4. Otherwise the first SSE packet carries that student's voice (`tts_params`), and the LLM streams
    the line behind it. The backend times the decision, first token and full line, and pushes them
    to the engine panel.
 5. Agora speaks the line in the student's voice, and RTM delivers the caption to the browser.
@@ -61,14 +61,14 @@ flowchart LR
 ## The lifeline
 
 Holding Help mutes the teacher's mic in the Agora channel, so the class doesn't hear. A separate
-local capture records the Vietnamese whisper. On release: Azure vi-VN speech-to-text, then Claude
-Haiku writes the English phrase, then Azure en-US TTS plays it only to the teacher. The UI shows
+local capture records the Vietnamese whisper. On release: Azure vi-VN speech-to-text, then Llama 3.3
+writes the English phrase, then Azure en-US TTS plays it only to the teacher. The UI shows
 each stage's time.
 
 ## After the rehearsal
 
 Audio segments have already been scored during the lesson: pronunciation per word and phoneme,
-key-term attempts, pauses, and which language each segment was in. On finish, Claude Haiku judges
+key-term attempts, pauses, and which language each segment was in. On finish, the LLM judges
 whether each answer addressed the student's question, the rubric scores four dimensions, and
 three drills are chosen from the weakest terms and sounds. The report, turns and term scores are
 saved to Supabase, where the principal dashboard reads them.

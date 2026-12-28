@@ -16,7 +16,8 @@ from classact.deps import Container
 from classact.engine.classroom import Classroom
 from classact.engine.store import RehearsalStore
 from classact.integrations.agora import AgoraClient
-from classact.integrations.llm import AnthropicLLM
+from classact.integrations.llm import AnthropicLLM, LLMClient
+from classact.integrations.openai_compat import OpenAICompatLLM
 from classact.integrations.repository import InMemoryRepository, Repository
 from classact.integrations.speech import AzureSpeech
 
@@ -52,9 +53,11 @@ def build_offline_container(settings: Settings) -> Container:
 def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repository | None = None) -> Container:
     if settings.offline_mode:
         return build_offline_container(settings)
-    llm_client = AnthropicLLM(
-        settings.anthropic_api_key.get_secret_value(), timeout_s=settings.external_timeout_s
-    )
+    llm_client: LLMClient
+    if settings.llm_provider == "anthropic":
+        llm_client = AnthropicLLM(settings.llm_key, timeout_s=settings.external_timeout_s)
+    else:
+        llm_client = OpenAICompatLLM(settings.llm_key, http)
     store = RehearsalStore()
     if repo is None:
         repo = InMemoryRepository()

@@ -1,4 +1,4 @@
-"""Offline adapters: deterministic stand-ins for Claude, Agora and Azure.
+"""Offline adapters: deterministic stand-ins for the LLM, Agora and Azure.
 
 Used by the test suite, by the Playwright end-to-end run in CI, and when OFFLINE_MODE=1 for
 working on the UI without any keys. They never touch the network."""

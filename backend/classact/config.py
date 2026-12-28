@@ -1,10 +1,17 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# (director lines, lesson pack, fast: lifeline phrase and answer judging) per provider.
+MODEL_DEFAULTS: dict[str, tuple[str, str, str]] = {
+    "groq": ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"),
+    "anthropic": ("claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5"),
+}
 
 
 class Settings(BaseSettings):
@@ -27,10 +34,14 @@ class Settings(BaseSettings):
     agora_api_base: str = "https://api.agora.io/api/conversational-ai-agent/v2"
     agora_token_ttl_s: int = 3600
 
+    # "groq" (free tier, open-weight models; default) or "anthropic" (Claude). See docs/decisions.md D9.
+    llm_provider: Literal["groq", "anthropic"] = "groq"
+    groq_api_key: SecretStr = SecretStr("")
     anthropic_api_key: SecretStr = SecretStr("")
-    director_model: str = "claude-sonnet-5-6"
-    pack_model: str = "claude-opus-5-6"
-    fast_model: str = "claude-haiku-5-5"
+    # Empty means the provider's default from MODEL_DEFAULTS.
+    director_model: str = ""
+    pack_model: str = ""
+    fast_model: str = ""
 
     azure_speech_key: SecretStr = SecretStr("")
     azure_speech_region: str = "southeastasia"
@@ -47,6 +58,19 @@ class Settings(BaseSettings):
     demo_school_path: Path = _REPO_ROOT / "seed" / "demo_school.json"
     voice_mode: str = Field(default="single_agent_tts_switch", description="see docs/decisions.md")
     external_timeout_s: float = 20.0
+
+    @model_validator(mode="after")
+    def _fill_models(self) -> "Settings":
+        director, pack, fast = MODEL_DEFAULTS[self.llm_provider]
+        self.director_model = self.director_model or director
+        self.pack_model = self.pack_model or pack
+        self.fast_model = self.fast_model or fast
+        return self
+
+    @property
+    def llm_key(self) -> str:
+        key = self.groq_api_key if self.llm_provider == "groq" else self.anthropic_api_key
+        return key.get_secret_value()
 
     @property
     def cors_origin_list(self) -> list[str]:

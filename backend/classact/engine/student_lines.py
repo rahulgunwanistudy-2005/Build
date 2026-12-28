@@ -1,4 +1,4 @@
-"""Builds the Claude prompt that voices one student line for a Director decision."""
+"""Builds the LLM prompt that voices one student line for a Director decision."""
 
 from typing import Any
 
