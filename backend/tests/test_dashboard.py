@@ -31,6 +31,8 @@ TERMS = [
     {"term": "chlorophyll", "accuracy": 60.0, "teacher_id": "b"},
     {"term": "velocity", "accuracy": 90.0, "teacher_id": "a"},
     {"term": "velocity", "accuracy": 80.0, "teacher_id": "b"},
+    {"term": "velocity", "accuracy": 85.0, "teacher_id": "c"},
+    {"term": "chlorophyll", "accuracy": 50.0, "teacher_id": "c"},
     {"term": "theorem", "accuracy": 10.0, "teacher_id": "a"},
 ]
 
@@ -55,10 +57,10 @@ def test_weekly_buckets_start_on_monday() -> None:
     assert d.weekly[0].average == 57.5
 
 
-def test_hardest_terms_need_two_teachers() -> None:
+def test_hardest_terms_need_three_teachers() -> None:
     d = build_dashboard(SCHOOL, TEACHERS, REHEARSALS, TERMS, demo=False)
     assert [h.term for h in d.hardest_terms] == ["chlorophyll", "velocity"]
-    assert d.hardest_terms[0].accuracy == 50.0 and d.hardest_terms[0].teachers == 2
+    assert d.hardest_terms[0].accuracy == 50.0 and d.hardest_terms[0].teachers == 3
 
 
 def test_empty_school() -> None:
@@ -114,7 +116,7 @@ async def test_demo_dashboard_is_labelled_and_seeded(client: tuple[httpx.AsyncCl
     body = r.json()
     assert body["demo"] is True and "(demo)" in body["school"]["name"]
     assert len(body["teachers"]) == 30
-    assert sum(body["counts"].values()) == 30
+    assert sum(body["counts"].values()) == 27  # three seeded teachers have not rehearsed yet
 
 
 async def test_demo_merges_this_devices_rehearsals(client: tuple[httpx.AsyncClient, Container]) -> None:

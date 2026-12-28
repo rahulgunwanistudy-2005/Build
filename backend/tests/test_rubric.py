@@ -17,7 +17,7 @@ def ts(term: str, acc: float) -> TermScore:
 
 
 def test_bands() -> None:
-    assert band_for(80) == "Ready" and band_for(79.9) == "Nearly" and band_for(59) == "Practise"
+    assert band_for(80) == "Ready" and band_for(79.4) == "Nearly" and band_for(59) == "Practise"
 
 
 def test_question_pairs_link_answers() -> None:
@@ -83,3 +83,11 @@ def test_weak_rehearsal_gets_targeted_drills() -> None:
     assert report.drills[0].kind == "pronunciation" and "chlorophyll" in report.drills[0].title
     assert any(d.kind == "question" for d in report.drills)
     assert report.english_ratio is not None and report.english_ratio < 0.8
+
+
+def test_band_uses_the_whole_number_shown() -> None:
+    from classact.engine.rubric import band_for
+
+    assert band_for(79.96) == "Ready"
+    assert band_for(79.4) == "Nearly"
+    assert band_for(59.5) == "Nearly"

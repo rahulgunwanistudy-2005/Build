@@ -12,7 +12,7 @@ from classact.engine.rubric import Band, band_for
 
 TREND_POINTS = 8
 HARDEST_TERMS = 6
-MIN_TEACHERS_PER_TERM = 2
+MIN_TEACHERS_PER_TERM = 3
 
 
 class SchoolInfo(BaseModel):

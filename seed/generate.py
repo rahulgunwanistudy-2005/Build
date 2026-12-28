@@ -61,7 +61,15 @@ WEEKS = 8
 
 
 def band(score: float) -> str:
-    return "Ready" if score >= 80 else "Nearly" if score >= 60 else "Practise"
+    shown = round(score)
+    return "Ready" if shown >= 80 else "Nearly" if shown >= 60 else "Practise"
+
+
+# Sounds Vietnamese speakers commonly find hard in English: dental fricatives, final clusters,
+# /ʃ/ and /ʒ/, and the English /r/. Terms built on them score lower across the whole school.
+HARD = {"θ": 20, "ð": 20, "kʃ": 14, "pʃ": 14, "ŋkʃ": 14, "r": 12, "ʒ": 12, "ʃ": 9, "kr": 9, "tr": 9,
+        "st": 8, "z": 7, "dʒ": 6, "rk": 6, "nd": 5, "nt": 5, "lt": 5}
+NOT_YET = {11, 23, 28}
 
 
 def build() -> dict:
@@ -74,7 +82,7 @@ def build() -> dict:
                          "role": "teacher", "email": f"teacher{i + 1:02d}@demo.classact.app"})
         start = rng.uniform(38, 72)
         growth = rng.uniform(0.6, 3.4)
-        sessions = rng.randint(3, 11)
+        sessions = 0 if i in NOT_YET else rng.randint(3, 11)
         weak_terms = rng.sample(TERMS[subject], 3)
         for k in range(sessions):
             week = int(k * (WEEKS - 1) / max(sessions - 1, 1))
@@ -95,8 +103,8 @@ def build() -> dict:
             for term, phoneme in TERMS[subject]:
                 if rng.random() < 0.55:
                     continue
-                penalty = 22 if (term, phoneme) in weak_terms else 0
-                acc = max(30.0, min(99.0, overall + rng.gauss(4 - penalty, 7)))
+                penalty = HARD.get(phoneme, 0) + (10 if (term, phoneme) in weak_terms else 0)
+                acc = max(30.0, min(99.0, overall + rng.gauss(8 - penalty, 6)))
                 term_scores.append({"rehearsal_id": rid, "teacher_id": tid, "school_id": SCHOOL["id"], "term": term,
                                     "attempts": rng.randint(1, 4), "accuracy": round(acc, 1),
                                     "weak_phonemes": [{"phoneme": phoneme, "accuracy": round(max(20.0, acc - 18), 1)}]})

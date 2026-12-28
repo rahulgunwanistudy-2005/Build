@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { rememberRehearsal } from "@/lib/mine";
 import { api, ApiError } from "@/lib/api";
 import { PcmRecorder } from "@/lib/pcm-recorder";
 import type { DirectorDecision, EngineEvent, LifelineResult, PersonaId, RehearsalStarted, TurnMetrics } from "@/lib/types";
@@ -244,6 +245,7 @@ export function useRehearsal(lessonId: string) {
     await teardown();
     try {
       await api.finish(id);
+      rememberRehearsal(id);
       return id;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

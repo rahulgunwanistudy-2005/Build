@@ -83,9 +83,11 @@ class ReadinessReport(BaseModel):
 
 
 def band_for(score: float) -> Band:
-    if score >= 80:
+    """Bands use the whole-number score people see, so a shown 80 is never 'Nearly'."""
+    shown = round(score)
+    if shown >= 80:
         return "Ready"
-    if score >= 60:
+    if shown >= 60:
         return "Nearly"
     return "Practise"
 

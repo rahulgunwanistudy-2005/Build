@@ -98,5 +98,8 @@ export const api = {
 
   dashboard: (token?: string | null) => request<Dashboard>("/v1/school/dashboard", { token }),
 
+  demoDashboard: (mine: string[]) =>
+    request<Dashboard>(`/v1/school/demo${mine.length ? `?mine=${mine.map(encodeURIComponent).join(",")}` : ""}`),
+
   eventsUrl: (id: string) => `${API_URL}/v1/rehearsals/${id}/events`,
 };
