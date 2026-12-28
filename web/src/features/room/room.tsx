@@ -11,7 +11,19 @@ import type { StoredPack } from "@/lib/types";
 import { EnginePanel } from "./engine-panel";
 import { useRehearsal } from "./use-rehearsal";
 
-function MicMeter({ level, muted, onToggle, label, muteLabel }: { level: number; muted: boolean; onToggle: () => void; label: string; muteLabel: string }) {
+function MicMeter({
+  level,
+  muted,
+  onToggle,
+  label,
+  muteLabel,
+}: {
+  level: number;
+  muted: boolean;
+  onToggle: () => void;
+  label: string;
+  muteLabel: string;
+}) {
   const bars = 12;
   const lit = Math.round(level * bars);
   return (
@@ -23,18 +35,37 @@ function MicMeter({ level, muted, onToggle, label, muteLabel }: { level: number;
         aria-label={muteLabel}
         className={`grid h-11 w-11 place-items-center rounded-full border-2 ${muted ? "border-redpen bg-redpen text-chalk" : "border-chalk/60 text-chalk hover:bg-board-line"}`}
       >
-        <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
           <rect x="9" y="3" width="6" height="11" rx="3" />
           <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
           {muted && <path d="M4 4l16 16" />}
         </svg>
       </button>
-      <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)} className="flex h-8 items-end gap-1">
+      <div
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(level * 100)}
+        className="flex h-8 items-end gap-1"
+      >
         {Array.from({ length: bars }, (_, i) => (
           <span
             key={i}
             className="w-1.5 rounded-sm transition-[background-color] duration-75"
-            style={{ height: `${30 + i * 6}%`, backgroundColor: !muted && i < lit ? (i > 9 ? "var(--color-redpen)" : "var(--color-chalk)") : "rgb(238 242 234 / 0.15)" }}
+            style={{
+              height: `${30 + i * 6}%`,
+              backgroundColor:
+                !muted && i < lit ? (i > 9 ? "var(--color-redpen)" : "var(--color-chalk)") : "rgb(238 242 234 / 0.15)",
+            }}
           />
         ))}
       </div>
@@ -52,7 +83,10 @@ export function Room({ lessonId }: { lessonId: string }) {
   const { helpDown, helpUp, phase } = r;
 
   useEffect(() => {
-    api.getLesson(lessonId).then(setStored).catch(() => null);
+    api
+      .getLesson(lessonId)
+      .then(setStored)
+      .catch(() => null);
   }, [lessonId]);
 
   useEffect(() => {
@@ -61,7 +95,8 @@ export function Room({ lessonId }: { lessonId: string }) {
 
   useEffect(() => {
     if (phase !== "live") return;
-    const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+    const isTyping = (e: KeyboardEvent) =>
+      e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     const down = (e: KeyboardEvent) => {
       if ((e.key === "h" || e.key === "H") && !e.repeat && !isTyping(e)) void helpDown();
     };
@@ -160,7 +195,12 @@ export function Room({ lessonId }: { lessonId: string }) {
                     </span>
                     <span
                       className={`chalk text-2xl leading-snug ${c.final ? "" : "opacity-70"}`}
-                      style={{ color: c.speaker === "teacher" ? "var(--color-chalk)" : STUDENTS.find((s) => s.id === c.speaker)?.tone }}
+                      style={{
+                        color:
+                          c.speaker === "teacher"
+                            ? "var(--color-chalk)"
+                            : STUDENTS.find((s) => s.id === c.speaker)?.tone,
+                      }}
                     >
                       {c.text}
                     </span>
@@ -172,17 +212,27 @@ export function Room({ lessonId }: { lessonId: string }) {
           )}
 
           {r.lifeline.status !== "idle" && (
-            <div className="mx-auto mb-2 w-full max-w-3xl rounded-[var(--radius-sheet)] border-2 border-sun/80 bg-board-deep/80 px-5 py-4" role="status" aria-live="assertive">
-              {r.lifeline.status === "listening" && <p className="chalk text-2xl text-sun">{t("room.help.listening")}</p>}
+            <div
+              className="mx-auto mb-2 w-full max-w-3xl rounded-[var(--radius-sheet)] border-2 border-sun/80 bg-board-deep/80 px-5 py-4"
+              role="status"
+              aria-live="assertive"
+            >
+              {r.lifeline.status === "listening" && (
+                <p className="chalk text-2xl text-sun">{t("room.help.listening")}</p>
+              )}
               {r.lifeline.status === "thinking" && <p className="chalk text-2xl text-sun">{t("room.help.thinking")}</p>}
               {r.lifeline.status === "error" && <p className="text-chalk">{r.lifeline.message}</p>}
               {r.lifeline.status === "done" && (
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <div>
-                    <p lang="vi" className="text-sm text-chalk-dim">“{r.lifeline.result.heard}”</p>
+                    <p lang="vi" className="text-sm text-chalk-dim">
+                      “{r.lifeline.result.heard}”
+                    </p>
                     <p className="chalk mt-1 text-3xl leading-snug text-sun">{r.lifeline.result.phrase}</p>
                   </div>
-                  <span className="tabular-nums text-sm text-chalk-dim">{t("room.help.latency", { ms: Math.round(r.lifeline.result.total_ms) })}</span>
+                  <span className="tabular-nums text-sm text-chalk-dim">
+                    {t("room.help.latency", { ms: Math.round(r.lifeline.result.total_ms) })}
+                  </span>
                 </div>
               )}
             </div>
@@ -191,13 +241,24 @@ export function Room({ lessonId }: { lessonId: string }) {
 
         {showEngine && (
           <div className="border-l border-board-line lg:max-h-[calc(100dvh-8rem)]">
-            <EnginePanel agentState={r.agentState} decisions={r.decisions} agoraMetrics={r.agoraMetrics} voiceMode={r.session?.voice_mode ?? null} />
+            <EnginePanel
+              agentState={r.agentState}
+              decisions={r.decisions}
+              agoraMetrics={r.agoraMetrics}
+              voiceMode={r.session?.voice_mode ?? null}
+            />
           </div>
         )}
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t-8 border-[#5a3d22] bg-board-deep px-5 py-4">
-        <MicMeter level={r.level} muted={r.muted} onToggle={() => void r.toggleMute()} label={t("room.mic")} muteLabel={r.muted ? t("room.unmute") : t("room.mute")} />
+        <MicMeter
+          level={r.level}
+          muted={r.muted}
+          onToggle={() => void r.toggleMute()}
+          label={t("room.mic")}
+          muteLabel={r.muted ? t("room.unmute") : t("room.mute")}
+        />
 
         <button
           type="button"
@@ -219,7 +280,9 @@ export function Room({ lessonId }: { lessonId: string }) {
           }}
           aria-describedby="help-hint"
           className={`flex select-none items-center gap-3 rounded-[var(--radius-key)] border-2 px-6 py-3 font-bold transition-[transform,background-color] disabled:opacity-40 ${
-            r.lifeline.status === "listening" ? "scale-95 border-sun bg-sun text-board-deep" : "border-sun text-sun hover:bg-sun/10"
+            r.lifeline.status === "listening"
+              ? "scale-95 border-sun bg-sun text-board-deep"
+              : "border-sun text-sun hover:bg-sun/10"
           }`}
         >
           <kbd className="rounded border border-current px-2 py-0.5 text-sm">H</kbd>

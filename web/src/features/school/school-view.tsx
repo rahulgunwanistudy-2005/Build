@@ -60,7 +60,11 @@ function HardestTerms({ terms }: { terms: Dashboard["hardest_terms"] }) {
         {terms.map((h) => (
           <li key={h.term}>
             <div className="flex items-baseline justify-between gap-3">
-              <button type="button" onClick={() => speak(h.term)} className="rounded text-left text-lg font-semibold hover:text-violet">
+              <button
+                type="button"
+                onClick={() => speak(h.term)}
+                className="rounded text-left text-lg font-semibold hover:text-violet"
+              >
                 {h.term}
               </button>
               <span className="text-lg font-semibold tabular-nums">{Math.round(h.accuracy)}</span>
@@ -99,7 +103,10 @@ function TeacherRow({ row }: { row: DashboardTeacher }) {
         )}
       </td>
       <td className="py-3 pr-4">
-        <Sparkline values={row.trend} label={t("school.trend.label", { values: row.trend.map(Math.round).join(", ") })} />
+        <Sparkline
+          values={row.trend}
+          label={t("school.trend.label", { values: row.trend.map(Math.round).join(", ") })}
+        />
       </td>
       <td className="py-3 pr-4 text-right tabular-nums">
         {row.english_ratio === null ? "–" : `${Math.round(row.english_ratio * 100)}%`}
@@ -126,7 +133,9 @@ export function SchoolView() {
         setData(d);
         setError(null);
       })
-      .catch((e: unknown) => live && setError(t("common.error", { message: e instanceof Error ? e.message : String(e) })));
+      .catch(
+        (e: unknown) => live && setError(t("common.error", { message: e instanceof Error ? e.message : String(e) })),
+      );
     return () => {
       live = false;
     };
@@ -136,7 +145,11 @@ export function SchoolView() {
     return (
       <div className="mx-auto max-w-3xl px-5 py-16">
         <ErrorNote>{error}</ErrorNote>
-        <button type="button" className="mt-4 font-semibold text-violet underline" onClick={() => setAttempt((n) => n + 1)}>
+        <button
+          type="button"
+          className="mt-4 font-semibold text-violet underline"
+          onClick={() => setAttempt((n) => n + 1)}
+        >
           {t("common.retry")}
         </button>
       </div>
@@ -196,18 +209,32 @@ export function SchoolView() {
           <table className="mt-4 w-full min-w-[44rem] border-collapse">
             <thead>
               <tr className="text-left text-xs text-ink-soft">
-                <th scope="col" className="pb-2 font-medium">{t("school.col.teacher")}</th>
-                <th scope="col" className="pb-2 font-medium">{t("school.col.subject")}</th>
-                <th scope="col" className="pb-2 font-medium">{t("school.col.latest")}</th>
-                <th scope="col" className="pb-2 font-medium">{t("school.col.trend")}</th>
-                <th scope="col" className="pb-2 text-right font-medium">{t("school.col.english")}</th>
-                <th scope="col" className="pb-2 text-right font-medium">{t("school.col.rehearsals")}</th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t("school.col.teacher")}
+                </th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t("school.col.subject")}
+                </th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t("school.col.latest")}
+                </th>
+                <th scope="col" className="pb-2 font-medium">
+                  {t("school.col.trend")}
+                </th>
+                <th scope="col" className="pb-2 text-right font-medium">
+                  {t("school.col.english")}
+                </th>
+                <th scope="col" className="pb-2 text-right font-medium">
+                  {t("school.col.rehearsals")}
+                </th>
               </tr>
             </thead>
             <tbody>
-              {[...data.teachers].sort((a, b) => Number(b.id === GUEST_ID) - Number(a.id === GUEST_ID)).map((row) => (
-                <TeacherRow key={row.id} row={row} />
-              ))}
+              {[...data.teachers]
+                .sort((a, b) => Number(b.id === GUEST_ID) - Number(a.id === GUEST_ID))
+                .map((row) => (
+                  <TeacherRow key={row.id} row={row} />
+                ))}
             </tbody>
           </table>
         </Sheet>

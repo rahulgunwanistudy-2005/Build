@@ -51,7 +51,9 @@ export function Landing() {
       <section className="notebook margin-rule">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-12 md:py-20">
           <div className="md:col-span-6">
-            <p className="max-w-lg rounded-[var(--radius-sheet)] bg-paper/85 text-[15px] leading-7 text-violet">{t("landing.policy")}</p>
+            <p className="max-w-lg rounded-[var(--radius-sheet)] bg-paper/85 text-[15px] leading-7 text-violet">
+              {t("landing.policy")}
+            </p>
             <h1 className="mt-6 text-[clamp(2.5rem,4.6vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-ink">
               {t("landing.title")}
             </h1>
@@ -63,7 +65,10 @@ export function Landing() {
               >
                 {t("landing.cta")}
               </Link>
-              <Link href="/school" className="rounded px-2 py-3 font-medium text-violet underline decoration-grid decoration-2 underline-offset-[6px] hover:decoration-violet">
+              <Link
+                href="/school"
+                className="rounded px-2 py-3 font-medium text-violet underline decoration-grid decoration-2 underline-offset-[6px] hover:decoration-violet"
+              >
                 {t("landing.cta.secondary")}
               </Link>
             </div>

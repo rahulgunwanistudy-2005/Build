@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 
 export function Wordmark({ onBoard = false }: { onBoard?: boolean }) {
   return (
-    <span className={`inline-flex items-baseline gap-1.5 font-extrabold tracking-tight ${onBoard ? "text-chalk" : "text-ink"}`}>
+    <span
+      className={`inline-flex items-baseline gap-1.5 font-extrabold tracking-tight ${onBoard ? "text-chalk" : "text-ink"}`}
+    >
       <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 translate-y-0.5" fill="none">
         <path
           d="M3 11.5 7.5 16 17 4"
@@ -40,8 +43,21 @@ export function LangToggle({ onBoard = false }: { onBoard?: boolean }) {
   );
 }
 
+// usePathname makes the header request-specific, so it streams in behind a Suspense boundary;
+// the fallback is the same bar without the current-page highlight.
 export function SiteHeader() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<HeaderBar pathname="" />}>
+      <CurrentHeader />
+    </Suspense>
+  );
+}
+
+function CurrentHeader() {
+  return <HeaderBar pathname={usePathname()} />;
+}
+
+function HeaderBar({ pathname }: { pathname: string }) {
   const { t } = useI18n();
   const { session, signOut, configured } = useAuth();
   if (pathname.startsWith("/rehearse")) return null;

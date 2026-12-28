@@ -73,7 +73,9 @@ export function EnginePanel({
                 <span className={`font-semibold ${d.speak ? "text-ink" : "text-ink-soft"}`}>
                   {d.speak && d.persona ? studentName(d.persona) : t("engine.silent")}
                 </span>
-                {d.trigger !== "none" && <span className="ml-2 rounded bg-paper-deep px-1.5 py-0.5 text-xs">{d.trigger}</span>}
+                {d.trigger !== "none" && (
+                  <span className="ml-2 rounded bg-paper-deep px-1.5 py-0.5 text-xs">{d.trigger}</span>
+                )}
                 <span className="mt-0.5 block text-ink-soft">{d.reason}</span>
               </li>
             ))}

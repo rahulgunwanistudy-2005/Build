@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     )
 
     environment: str = "development"
+    offline_mode: bool = Field(
+        default=False, description="use classact.integrations.offline adapters; no keys"
+    )
     log_level: str = "INFO"
 
     agora_app_id: str = ""

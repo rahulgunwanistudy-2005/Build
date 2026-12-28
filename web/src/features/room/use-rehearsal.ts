@@ -4,7 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { rememberRehearsal } from "@/lib/mine";
 import { api, ApiError } from "@/lib/api";
 import { PcmRecorder } from "@/lib/pcm-recorder";
-import type { DirectorDecision, EngineEvent, LifelineResult, PersonaId, RehearsalStarted, TurnMetrics } from "@/lib/types";
+import type {
+  DirectorDecision,
+  EngineEvent,
+  LifelineResult,
+  PersonaId,
+  RehearsalStarted,
+  TurnMetrics,
+} from "@/lib/types";
 
 export type Phase = "idle" | "starting" | "live" | "ending" | "error";
 export type AgentState = "idle" | "listening" | "thinking" | "speaking" | "silent";
@@ -21,7 +28,11 @@ export type LifelineState =
 type Cleanup = () => unknown;
 
 function similar(a: string, b: string): boolean {
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, "").trim();
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9à-ỹ ]/gi, "")
+      .trim();
   const x = norm(a);
   const y = norm(b);
   if (!x || !y) return false;
@@ -153,11 +164,21 @@ export function useRehearsal(lessonId: string) {
         else setSpeaking(null);
       });
       ai.on(E.AGENT_METRICS, (_uid, m) => {
-        setAgoraMetrics((xs) => [{ type: String(m.type), name: m.name, value: m.value, at: m.timestamp }, ...xs].slice(0, 30));
+        setAgoraMetrics((xs) =>
+          [{ type: String(m.type), name: m.name, value: m.value, at: m.timestamp }, ...xs].slice(0, 30),
+        );
       });
       ai.on(E.AGENT_ERROR, (_uid, err) => {
         setDecisions((xs) => [
-          { speak: false, persona: null, intent: null, trigger: "none", reason: `agent ${err.type} error ${err.code}: ${err.message}`, target_term: null, at: new Date().toISOString() },
+          {
+            speak: false,
+            persona: null,
+            intent: null,
+            trigger: "none",
+            reason: `agent ${err.type} error ${err.code}: ${err.message}`,
+            target_term: null,
+            at: new Date().toISOString(),
+          },
           ...xs,
         ]);
       });
@@ -255,8 +276,23 @@ export function useRehearsal(lessonId: string) {
   }, [teardown]);
 
   return {
-    phase, error, session, captions, agentState, speaking, decisions, agoraMetrics, stageIndex, level, muted, lifeline,
-    start, finish, toggleMute, changeStage, helpDown, helpUp,
+    phase,
+    error,
+    session,
+    captions,
+    agentState,
+    speaking,
+    decisions,
+    agoraMetrics,
+    stageIndex,
+    level,
+    muted,
+    lifeline,
+    start,
+    finish,
+    toggleMute,
+    changeStage,
+    helpDown,
+    helpUp,
   };
 }
-

@@ -1,8 +1,8 @@
 from classact.engine.alignment import TermScore
 from classact.engine.rubric import QuestionOutcome, band_for, question_pairs, score
+from classact.integrations.offline import photosynthesis_pack
 from classact.integrations.speech import Phoneme
 from classact.models.rehearsal import Turn
-from tests.fixtures import photosynthesis_pack
 
 
 def ts(term: str, acc: float) -> TermScore:

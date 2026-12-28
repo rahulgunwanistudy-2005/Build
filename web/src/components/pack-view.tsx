@@ -108,7 +108,11 @@ export function PackView({ id }: { id: string }) {
                       <ul className="mt-2 space-y-1.5">
                         {stage.phrases.map((p) => (
                           <li key={p}>
-                            <button type="button" onClick={() => speak(p)} className="text-left leading-6 text-ink hover:text-violet">
+                            <button
+                              type="button"
+                              onClick={() => speak(p)}
+                              className="text-left leading-6 text-ink hover:text-violet"
+                            >
                               “{p}”
                             </button>
                           </li>

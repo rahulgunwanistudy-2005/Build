@@ -26,7 +26,9 @@ export function Button({
 
 export function Sheet({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-[var(--radius-sheet)] bg-paper shadow-[0_1px_0_0_var(--color-grid),0_12px_30px_-22px_rgb(29_27_36/0.45)] ${className}`}>
+    <div
+      className={`rounded-[var(--radius-sheet)] bg-paper shadow-[0_1px_0_0_var(--color-grid),0_12px_30px_-22px_rgb(29_27_36/0.45)] ${className}`}
+    >
       {children}
     </div>
   );

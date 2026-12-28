@@ -46,13 +46,27 @@ export function LoginForm() {
             <form onSubmit={onSubmit} className="space-y-5" aria-busy={busy}>
               <label htmlFor={ids.email} className="block text-sm font-semibold">
                 {t("login.email")}
-                <input id={ids.email} type="email" autoComplete="username" required className={input}
-                  value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input
+                  id={ids.email}
+                  type="email"
+                  autoComplete="username"
+                  required
+                  className={input}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </label>
               <label htmlFor={ids.password} className="block text-sm font-semibold">
                 {t("login.password")}
-                <input id={ids.password} type="password" autoComplete="current-password" required className={input}
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                <input
+                  id={ids.password}
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  className={input}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </label>
               {error && <ErrorNote>{error}</ErrorNote>}
               <Button type="submit" disabled={busy} className="w-full">

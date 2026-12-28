@@ -1,10 +1,4 @@
-import type {
-  Dashboard,
-  FinishResponse,
-  LifelineResult,
-  RehearsalStarted,
-  StoredPack,
-} from "./types";
+import type { Dashboard, FinishResponse, LifelineResult, RehearsalStarted, StoredPack } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
@@ -17,7 +11,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit & { token?: string | null; timeoutMs?: number } = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit & { token?: string | null; timeoutMs?: number } = {},
+): Promise<T> {
   const { token, timeoutMs = 60_000, headers, ...rest } = init;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

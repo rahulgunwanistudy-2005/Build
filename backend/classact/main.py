@@ -34,7 +34,24 @@ def configure_logging(level: str) -> None:
     )
 
 
+def build_offline_container(settings: Settings) -> Container:
+    from classact.integrations.offline import OfflineAgora, OfflineLLM, OfflineSpeech
+
+    llm, store = OfflineLLM(), RehearsalStore()
+    return Container(
+        settings=settings,
+        llm=llm,
+        agora=OfflineAgora(),
+        speech=OfflineSpeech(),
+        repo=InMemoryRepository(),
+        store=store,
+        classroom=Classroom(store, llm, settings.director_model),
+    )
+
+
 def build_container(settings: Settings, http: httpx.AsyncClient, repo: Repository | None = None) -> Container:
+    if settings.offline_mode:
+        return build_offline_container(settings)
     llm_client = AnthropicLLM(
         settings.anthropic_api_key.get_secret_value(), timeout_s=settings.external_timeout_s
     )

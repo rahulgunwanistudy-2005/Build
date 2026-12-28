@@ -60,18 +60,34 @@ export default function PreparePage() {
             <div className="grid gap-5 sm:grid-cols-[2fr_1fr_1fr]">
               <label htmlFor={ids.title} className="block text-sm font-semibold">
                 {t("prep.field.title")}
-                <input id={ids.title} className={input} value={form.title} maxLength={200} required
-                  onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                <input
+                  id={ids.title}
+                  className={input}
+                  value={form.title}
+                  maxLength={200}
+                  required
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                />
               </label>
               <label htmlFor={ids.subject} className="block text-sm font-semibold">
                 {t("prep.field.subject")}
-                <input id={ids.subject} className={input} value={form.subject} maxLength={80}
-                  onChange={(e) => setForm({ ...form, subject: e.target.value })} />
+                <input
+                  id={ids.subject}
+                  className={input}
+                  value={form.subject}
+                  maxLength={80}
+                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                />
               </label>
               <label htmlFor={ids.grade} className="block text-sm font-semibold">
                 {t("prep.field.grade")}
-                <input id={ids.grade} className={input} value={form.grade} maxLength={40}
-                  onChange={(e) => setForm({ ...form, grade: e.target.value })} />
+                <input
+                  id={ids.grade}
+                  className={input}
+                  value={form.grade}
+                  maxLength={40}
+                  onChange={(e) => setForm({ ...form, grade: e.target.value })}
+                />
               </label>
             </div>
 
@@ -80,28 +96,54 @@ export default function PreparePage() {
               <span id={ids.planHint} className="ml-2 font-normal text-ink-soft">
                 {t("prep.field.plan.hint")}
               </span>
-              <textarea id={ids.plan} aria-describedby={ids.planHint} className={`${input} min-h-64 font-normal leading-7`}
-                value={form.text} maxLength={40000} disabled={Boolean(file)}
-                onChange={(e) => setForm({ ...form, text: e.target.value })} />
+              <textarea
+                id={ids.plan}
+                aria-describedby={ids.planHint}
+                className={`${input} min-h-64 font-normal leading-7`}
+                value={form.text}
+                maxLength={40000}
+                disabled={Boolean(file)}
+                onChange={(e) => setForm({ ...form, text: e.target.value })}
+              />
             </label>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <input ref={fileRef} id={ids.file} type="file" accept=".pdf,.docx,.txt,.md" className="sr-only"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <label htmlFor={ids.file}
-                className="cursor-pointer rounded-[var(--radius-key)] border-2 border-dashed border-violet/50 px-4 py-2.5 text-sm font-semibold text-violet hover:border-violet">
+              <input
+                ref={fileRef}
+                id={ids.file}
+                type="file"
+                accept=".pdf,.docx,.txt,.md"
+                className="sr-only"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+              <label
+                htmlFor={ids.file}
+                className="cursor-pointer rounded-[var(--radius-key)] border-2 border-dashed border-violet/50 px-4 py-2.5 text-sm font-semibold text-violet hover:border-violet"
+              >
                 {file ? t("prep.upload.chosen", { name: file.name }) : t("prep.upload")}
               </label>
               {file && (
-                <button type="button" aria-label="Remove file" className="text-sm text-ink-soft underline" onClick={() => {
-                  setFile(null);
-                  if (fileRef.current) fileRef.current.value = "";
-                }}>✕</button>
+                <button
+                  type="button"
+                  aria-label="Remove file"
+                  className="text-sm text-ink-soft underline"
+                  onClick={() => {
+                    setFile(null);
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                >
+                  ✕
+                </button>
               )}
-              <Button type="button" variant="quiet" className="px-1" onClick={() => {
-                setFile(null);
-                setForm(SAMPLE_LESSON);
-              }}>
+              <Button
+                type="button"
+                variant="quiet"
+                className="px-1"
+                onClick={() => {
+                  setFile(null);
+                  setForm(SAMPLE_LESSON);
+                }}
+              >
                 {t("prep.sample")}
               </Button>
             </div>
@@ -112,7 +154,11 @@ export default function PreparePage() {
               <Button type="submit" disabled={busy}>
                 {busy ? t("prep.building") : t("prep.submit")}
               </Button>
-              {busy && <span className="chalk text-xl text-violet" aria-live="polite">…</span>}
+              {busy && (
+                <span className="chalk text-xl text-violet" aria-live="polite">
+                  …
+                </span>
+              )}
             </div>
           </form>
         </Sheet>

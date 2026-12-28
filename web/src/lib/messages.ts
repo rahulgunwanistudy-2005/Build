@@ -8,25 +8,30 @@ const en = {
   "lang.toggle": "Tiếng Việt",
   "lang.toggle.label": "Switch language to Vietnamese",
 
-  "landing.policy": "Decision 2371/QĐ-TTg makes English the second language in Vietnamese schools. By 2030, 200,000 teachers are expected to teach their own subject in English.",
+  "landing.policy":
+    "Decision 2371/QĐ-TTg makes English the second language in Vietnamese schools. By 2030, 200,000 teachers are expected to teach their own subject in English.",
   "landing.title": "Rehearse tomorrow's lesson in English, tonight.",
-  "landing.lede": "Paste your lesson plan. ClassAct gives you the English you need, then puts you in front of three AI students who interrupt, get confused and go off-topic, just like a real class.",
+  "landing.lede":
+    "Paste your lesson plan. ClassAct gives you the English you need, then puts you in front of three AI students who interrupt, get confused and go off-topic, just like a real class.",
   "landing.cta": "Rehearse a lesson",
   "landing.cta.secondary": "See a school's readiness",
   "landing.how.title": "How a rehearsal works",
   "landing.how.1.title": "Bring tomorrow's plan",
   "landing.how.1.body": "Vietnamese or English, typed or uploaded as PDF or Word.",
   "landing.how.2.title": "Get your English pack",
-  "landing.how.2.body": "Subject terms with pronunciation, classroom phrases for each stage, and the questions students will ask.",
+  "landing.how.2.body":
+    "Subject terms with pronunciation, classroom phrases for each stage, and the questions students will ask.",
   "landing.how.3.title": "Teach it out loud",
-  "landing.how.3.body": "Minh asks why. Lan gets lost. Khoa jokes in Vietnamese. Hold the Help key and whisper in Vietnamese when you freeze.",
+  "landing.how.3.body":
+    "Minh asks why. Lan gets lost. Khoa jokes in Vietnamese. Hold the Help key and whisper in Vietnamese when you freeze.",
   "landing.how.4.title": "See what to practise",
   "landing.how.4.body": "Term-by-term pronunciation, questions you answered in English, and three drills for tonight.",
   "landing.class.title": "Your class tonight",
   "landing.minh": "Keen. Always asks why.",
   "landing.lan": "Shy. Needs it simpler.",
   "landing.khoa": "Cheeky. Drifts into Vietnamese.",
-  "landing.honest": "ClassAct's readiness rubric is our own, inspired by Decision 2371. It is not an official Ministry of Education standard.",
+  "landing.honest":
+    "ClassAct's readiness rubric is our own, inspired by Decision 2371. It is not an official Ministry of Education standard.",
   "landing.built": "Built on Agora Conversational AI Engine, RTC and RTM, with Anthropic Claude and Azure AI Speech.",
 
   "prep.title": "Prepare a lesson",
@@ -111,7 +116,8 @@ const en = {
   "report.lifeline": "Help used",
   "report.drills": "Three drills for tonight",
   "report.again": "Rehearse again",
-  "report.rubric": "Scored with {version}. ClassAct's own rubric, inspired by Decision 2371, not an official MoET standard.",
+  "report.rubric":
+    "Scored with {version}. ClassAct's own rubric, inspired by Decision 2371, not an official MoET standard.",
   "report.notfound": "This report could not be found.",
 
   "school.title": "School readiness",
@@ -168,9 +174,11 @@ const vi: Record<MessageKey, string> = {
   "lang.toggle": "English",
   "lang.toggle.label": "Chuyển sang tiếng Anh",
 
-  "landing.policy": "Quyết định 2371/QĐ-TTg đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học. Đến năm 2030, 200.000 giáo viên cần dạy môn của mình bằng tiếng Anh.",
+  "landing.policy":
+    "Quyết định 2371/QĐ-TTg đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học. Đến năm 2030, 200.000 giáo viên cần dạy môn của mình bằng tiếng Anh.",
   "landing.title": "Tập dạy bài ngày mai bằng tiếng Anh, ngay tối nay.",
-  "landing.lede": "Dán giáo án của thầy cô vào. ClassAct chuẩn bị phần tiếng Anh cần dùng, rồi đưa thầy cô vào lớp với ba học sinh AI biết ngắt lời, hỏi lại và nói lạc đề như lớp thật.",
+  "landing.lede":
+    "Dán giáo án của thầy cô vào. ClassAct chuẩn bị phần tiếng Anh cần dùng, rồi đưa thầy cô vào lớp với ba học sinh AI biết ngắt lời, hỏi lại và nói lạc đề như lớp thật.",
   "landing.cta": "Tập dạy một bài",
   "landing.cta.secondary": "Xem mức sẵn sàng của trường",
   "landing.how.title": "Một buổi tập dạy diễn ra thế nào",
@@ -179,15 +187,18 @@ const vi: Record<MessageKey, string> = {
   "landing.how.2.title": "Nhận gói tiếng Anh",
   "landing.how.2.body": "Thuật ngữ môn học kèm phát âm, mẫu câu cho từng bước lên lớp và các câu học sinh sẽ hỏi.",
   "landing.how.3.title": "Dạy thành tiếng",
-  "landing.how.3.body": "Minh hỏi tại sao. Lan bị lạc. Khoa đùa bằng tiếng Việt. Khi bí, giữ phím Help và thì thầm bằng tiếng Việt.",
+  "landing.how.3.body":
+    "Minh hỏi tại sao. Lan bị lạc. Khoa đùa bằng tiếng Việt. Khi bí, giữ phím Help và thì thầm bằng tiếng Việt.",
   "landing.how.4.title": "Biết cần luyện gì",
   "landing.how.4.body": "Phát âm từng thuật ngữ, số câu hỏi đã trả lời bằng tiếng Anh và ba bài luyện cho tối nay.",
   "landing.class.title": "Lớp học tối nay",
   "landing.minh": "Hăng hái. Luôn hỏi tại sao.",
   "landing.lan": "Rụt rè. Cần giải thích đơn giản hơn.",
   "landing.khoa": "Tinh nghịch. Hay chêm tiếng Việt.",
-  "landing.honest": "Thang đánh giá của ClassAct do chúng tôi xây dựng, lấy cảm hứng từ Quyết định 2371. Đây không phải chuẩn chính thức của Bộ GD&ĐT.",
-  "landing.built": "Xây dựng trên Agora Conversational AI Engine, RTC và RTM, cùng Anthropic Claude và Azure AI Speech.",
+  "landing.honest":
+    "Thang đánh giá của ClassAct do chúng tôi xây dựng, lấy cảm hứng từ Quyết định 2371. Đây không phải chuẩn chính thức của Bộ GD&ĐT.",
+  "landing.built":
+    "Xây dựng trên Agora Conversational AI Engine, RTC và RTM, cùng Anthropic Claude và Azure AI Speech.",
 
   "prep.title": "Chuẩn bị bài dạy",
   "prep.lede": "Dán hoặc tải lên giáo án ngày mai. Viết bằng tiếng Việt cũng được.",
@@ -271,7 +282,8 @@ const vi: Record<MessageKey, string> = {
   "report.lifeline": "Lần dùng Help",
   "report.drills": "Ba bài luyện cho tối nay",
   "report.again": "Tập lại",
-  "report.rubric": "Chấm theo {version}. Thang đánh giá riêng của ClassAct, lấy cảm hứng từ Quyết định 2371, không phải chuẩn chính thức của Bộ GD&ĐT.",
+  "report.rubric":
+    "Chấm theo {version}. Thang đánh giá riêng của ClassAct, lấy cảm hứng từ Quyết định 2371, không phải chuẩn chính thức của Bộ GD&ĐT.",
   "report.notfound": "Không tìm thấy báo cáo này.",
 
   "school.title": "Mức sẵn sàng toàn trường",

@@ -18,6 +18,7 @@ async def healthz(container: C) -> dict[str, object]:
     s = container.settings
     return {
         "ok": True,
+        "offline": s.offline_mode,
         "agora": bool(s.agora_app_id and s.agora_customer_id),
         "anthropic": bool(s.anthropic_api_key.get_secret_value()),
         "azure_speech": container.speech.enabled,

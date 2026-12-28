@@ -44,7 +44,9 @@ export function ReportView({ id }: { id: string }) {
     api
       .getReport(id)
       .then((r) => live && setReport(r.report))
-      .catch((e: unknown) => live && setError(e instanceof ApiError && e.status === 404 ? t("report.notfound") : String(e)));
+      .catch(
+        (e: unknown) => live && setError(e instanceof ApiError && e.status === 404 ? t("report.notfound") : String(e)),
+      );
     return () => {
       live = false;
     };
@@ -97,7 +99,10 @@ export function ReportView({ id }: { id: string }) {
                 </span>
                 <div>
                   <div className="h-3 rounded-full bg-paper-deep">
-                    <div className="h-3 rounded-full" style={{ width: `${d.score}%`, backgroundColor: scoreColor(d.score) }} />
+                    <div
+                      className="h-3 rounded-full"
+                      style={{ width: `${d.score}%`, backgroundColor: scoreColor(d.score) }}
+                    />
                   </div>
                   <p className="mt-1 text-sm text-ink-soft">{d.detail}</p>
                 </div>
@@ -116,16 +121,26 @@ export function ReportView({ id }: { id: string }) {
               <table className="mt-4 w-full border-collapse text-left">
                 <thead>
                   <tr className="text-xs text-ink-soft">
-                    <th scope="col" className="pb-2 font-medium">{t("report.col.term")}</th>
-                    <th scope="col" className="pb-2 font-medium">{t("report.phonemes")}</th>
-                    <th scope="col" className="pb-2 text-right font-medium">{t("report.col.score")}</th>
+                    <th scope="col" className="pb-2 font-medium">
+                      {t("report.col.term")}
+                    </th>
+                    <th scope="col" className="pb-2 font-medium">
+                      {t("report.phonemes")}
+                    </th>
+                    <th scope="col" className="pb-2 text-right font-medium">
+                      {t("report.col.score")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.term_scores.map((s) => (
                     <tr key={s.term} className="border-t border-grid">
                       <td className="py-3 pr-3">
-                        <button type="button" onClick={() => speak(s.term)} className="text-left font-semibold hover:text-violet">
+                        <button
+                          type="button"
+                          onClick={() => speak(s.term)}
+                          className="text-left font-semibold hover:text-violet"
+                        >
                           {s.term}
                         </button>
                         <span className="block text-xs text-ink-soft">×{s.attempts}</span>
@@ -148,7 +163,10 @@ export function ReportView({ id }: { id: string }) {
                           )}
                         </div>
                       </td>
-                      <td className="py-3 text-right text-lg font-semibold tabular-nums" style={{ color: scoreColor(s.accuracy) }}>
+                      <td
+                        className="py-3 text-right text-lg font-semibold tabular-nums"
+                        style={{ color: scoreColor(s.accuracy) }}
+                      >
                         {Math.round(s.accuracy)}
                       </td>
                     </tr>
@@ -168,7 +186,10 @@ export function ReportView({ id }: { id: string }) {
                 const ok = q.answer !== null && (q.english_ratio ?? 0) >= 0.7 && (q.relevance ?? 0) >= 1;
                 return (
                   <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-2">
-                    <span aria-label={ok ? t("report.answered") : t("report.unanswered")} className={`chalk text-2xl leading-none ${ok ? "text-ok" : "text-redpen"}`}>
+                    <span
+                      aria-label={ok ? t("report.answered") : t("report.unanswered")}
+                      className={`chalk text-2xl leading-none ${ok ? "text-ok" : "text-redpen"}`}
+                    >
                       {ok ? "✓" : "✗"}
                     </span>
                     <div>
@@ -200,7 +221,9 @@ export function ReportView({ id }: { id: string }) {
         </Sheet>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <p className="max-w-2xl bg-paper/85 text-sm text-ink-soft">{t("report.rubric", { version: report.rubric_version })}</p>
+          <p className="max-w-2xl bg-paper/85 text-sm text-ink-soft">
+            {t("report.rubric", { version: report.rubric_version })}
+          </p>
           <Link href="/prepare" className="rounded-[var(--radius-key)] bg-violet px-5 py-3 font-semibold text-paper">
             {t("report.again")}
           </Link>

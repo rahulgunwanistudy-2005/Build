@@ -24,7 +24,11 @@ export function SegmentedBar({ parts }: { parts: { key: string; value: number; c
       {parts
         .filter((p) => p.value > 0)
         .map((p) => (
-          <div key={p.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(p.value / total) * 100}%`, backgroundColor: p.color }} />
+          <div
+            key={p.key}
+            className="h-full first:rounded-l-full last:rounded-r-full"
+            style={{ width: `${(p.value / total) * 100}%`, backgroundColor: p.color }}
+          />
         ))}
     </div>
   );
@@ -43,8 +47,22 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
   const last = values.length - 1;
   return (
     <svg role="img" aria-label={label} viewBox={`0 0 ${w} ${h}`} className="h-7 w-24 overflow-visible">
-      <polyline points={points} fill="none" stroke="var(--color-violet-soft)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(last)} cy={y(values[last])} r="3.5" fill="var(--color-violet)" stroke="var(--color-paper)" strokeWidth="2" />
+      <polyline
+        points={points}
+        fill="none"
+        stroke="var(--color-violet-soft)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <circle
+        cx={x(last)}
+        cy={y(values[last])}
+        r="3.5"
+        fill="var(--color-violet)"
+        stroke="var(--color-paper)"
+        strokeWidth="2"
+      />
     </svg>
   );
 }
@@ -78,7 +96,12 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
     const cur = active ?? n - 1;
-    const next = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : Math.min(n - 1, Math.max(0, cur + (e.key === "ArrowRight" ? 1 : -1)));
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? n - 1
+          : Math.min(n - 1, Math.max(0, cur + (e.key === "ArrowRight" ? 1 : -1)));
     setActive(next);
   };
 
@@ -109,12 +132,22 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
               </text>
             </g>
           ))}
-          {([
-            [80, t("school.threshold.ready")],
-            [60, t("school.threshold.nearly")],
-          ] as const).map(([v, label]) => (
+          {(
+            [
+              [80, t("school.threshold.ready")],
+              [60, t("school.threshold.nearly")],
+            ] as const
+          ).map(([v, label]) => (
             <g key={v}>
-              <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--color-chalk-dim)" strokeDasharray="6 6" strokeWidth="1.5" />
+              <line
+                x1={pad.l}
+                x2={W - pad.r}
+                y1={y(v)}
+                y2={y(v)}
+                stroke="var(--color-chalk-dim)"
+                strokeDasharray="6 6"
+                strokeWidth="1.5"
+              />
               <text x={pad.l + 6} y={y(v) - 6} className="chalk fill-chalk-dim text-[15px]">
                 {label}
               </text>
@@ -130,7 +163,14 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
           {a && active !== null && (
             <line x1={x(active)} x2={x(active)} y1={pad.t} y2={H - pad.b} stroke="var(--color-sun)" strokeWidth="1" />
           )}
-          <path d={path} fill="none" stroke="var(--color-chalk)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={path}
+            fill="none"
+            stroke="var(--color-chalk)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
           {weekly.map((p, i) => (
             <circle
               key={p.week}
@@ -161,13 +201,21 @@ export function WeeklyChart({ weekly }: { weekly: WeekPoint[] }) {
         )}
       </div>
       <details className="mt-3 text-chalk">
-        <summary className="cursor-pointer rounded text-sm text-chalk-dim hover:text-chalk">{t("school.table")}</summary>
+        <summary className="cursor-pointer rounded text-sm text-chalk-dim hover:text-chalk">
+          {t("school.table")}
+        </summary>
         <table className="mt-2 w-full text-left text-sm">
           <thead>
             <tr className="text-chalk-dim">
-              <th scope="col" className="py-1 font-medium">{t("school.week", { date: "" }).trim()}</th>
-              <th scope="col" className="py-1 text-right font-medium">{t("school.col.average")}</th>
-              <th scope="col" className="py-1 text-right font-medium">{t("school.col.rehearsals")}</th>
+              <th scope="col" className="py-1 font-medium">
+                {t("school.week", { date: "" }).trim()}
+              </th>
+              <th scope="col" className="py-1 text-right font-medium">
+                {t("school.col.average")}
+              </th>
+              <th scope="col" className="py-1 text-right font-medium">
+                {t("school.col.rehearsals")}
+              </th>
             </tr>
           </thead>
           <tbody>

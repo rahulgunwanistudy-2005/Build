@@ -1,52 +1,7 @@
 from datetime import timedelta
 
-from classact.models.lesson import LessonPack, LikelyQuestion, Misconception, Stage, Term
+from classact.integrations.offline import photosynthesis_pack
 from classact.models.rehearsal import RehearsalState, Speaker, Turn, utcnow
-
-
-def photosynthesis_pack() -> LessonPack:
-    return LessonPack(
-        title="Photosynthesis",
-        subject="Biology",
-        grade="Grade 7",
-        summary="Plants make glucose from light, water and carbon dioxide. Chlorophyll captures the light.",
-        stages=[
-            Stage(name="Warm-up", minutes=5, goal="Activate prior knowledge", phrases=["Let's start."]),
-            Stage(name="Presentation", minutes=15, goal="Explain the equation", phrases=["Look at this."]),
-        ],
-        terms=[
-            Term(
-                term="chlorophyll",
-                ipa="/ˈklɔːrəfɪl/",
-                vietnamese="diệp lục",
-                definition="The green pigment that absorbs light.",
-                example="Chlorophyll is green.",
-            ),
-            Term(
-                term="glucose",
-                ipa="/ˈɡluːkoʊs/",
-                vietnamese="glucôzơ",
-                definition="A sugar plants make.",
-                example="Plants store glucose.",
-            ),
-            Term(
-                term="carbon dioxide",
-                ipa="/ˌkɑːrbən daɪˈɑːksaɪd/",
-                vietnamese="khí cacbonic",
-                definition="A gas plants take in.",
-                example="Leaves take in carbon dioxide.",
-            ),
-        ],
-        likely_questions=[
-            LikelyQuestion(
-                persona="minh",
-                stage="Presentation",
-                question="Why are leaves green?",
-                answer_hint="Chlorophyll reflects green light.",
-            ),
-        ],
-        misconceptions=[Misconception(misconception="Plants eat soil", correction="They make food.")],
-    )
 
 
 def make_state(
