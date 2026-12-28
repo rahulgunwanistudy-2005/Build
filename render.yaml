@@ -27,11 +27,10 @@ services:
       # Public anon key: the principal dashboard reads as the signed-in user under RLS.
       - key: SUPABASE_ANON_KEY
         value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3dW90YXZwa3VvdWpka3dqZmxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzQ4NzMsImV4cCI6MjExNDA1MDg3M30.CIB7lLx4pyrjawVpg-mdoxZTXs0LAPAxDboPT3ubVmQ
+      # Public URLs are explicit: Render's fromService "host" is the private-network hostname,
+      # which browsers can't reach. Render added the "-5jun" suffix when it created the services.
       - key: CORS_ORIGINS
-        fromService:
-          type: web
-          name: classact-web
-          property: host
+        value: https://classact-web-5jun.onrender.com
       - key: LLM_SHARED_SECRET
         generateValue: true
       - key: AGORA_APP_ID
@@ -62,10 +61,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_API_URL
-        fromService:
-          type: web
-          name: classact-api
-          property: host
+        value: https://classact-api-5jun.onrender.com
       - key: NEXT_PUBLIC_SUPABASE_URL
         value: https://pwuotavpkuoujdkwjfle.supabase.co
       # Public by design: the anon key only grants what Row Level Security allows.
