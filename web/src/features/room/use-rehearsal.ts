@@ -27,17 +27,20 @@ export type LifelineState =
 
 type Cleanup = () => unknown;
 
+// Letters only: Agora's transcript drops spaces after punctuation ("morning,teacher!I"), while
+// the Director's text keeps them, so spacing and punctuation must not affect the match.
 function similar(a: string, b: string): boolean {
-  const norm = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/[^a-z0-9à-ỹ ]/gi, "")
-      .trim();
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9à-ỹ]/gi, "");
   const x = norm(a);
   const y = norm(b);
   if (!x || !y) return false;
   const n = Math.min(14, x.length, y.length);
   return x.slice(0, n) === y.slice(0, n);
+}
+
+/** Restores the space Agora's transcript drops after sentence punctuation. */
+export function tidyCaption(text: string): string {
+  return text.replace(/([.!?,;:])(?=[A-Za-zÀ-ỹ])/g, "$1 ");
 }
 
 export function useRehearsal(lessonId: string) {
@@ -60,6 +63,8 @@ export function useRehearsal(lessonId: string) {
   const uploads = useRef<Promise<unknown>[]>([]);
   const utterances = useRef<{ persona: PersonaId; text: string }[]>([]);
   const pendingPersona = useRef<PersonaId | null>(null);
+  // A caption's speaker, fixed once known, so later events never relabel earlier lines.
+  const captionPersona = useRef(new Map<string, PersonaId>());
   const rehearsalId = useRef<string | null>(null);
 
   const teardown = useCallback(async () => {
@@ -75,9 +80,13 @@ export function useRehearsal(lessonId: string) {
 
   useEffect(() => () => void teardown(), [teardown]);
 
-  const personaFor = useCallback((text: string): PersonaId | null => {
+  const personaFor = useCallback((key: string, text: string, final: boolean): PersonaId => {
+    const known = captionPersona.current.get(key);
+    if (known) return known;
     const hit = [...utterances.current].reverse().find((u) => similar(u.text, text));
-    return hit?.persona ?? pendingPersona.current;
+    const persona = hit?.persona ?? pendingPersona.current ?? "minh";
+    if (hit || final) captionPersona.current.set(key, persona);
+    return persona;
   }, []);
 
   const start = useCallback(async () => {
@@ -148,11 +157,13 @@ export function useRehearsal(lessonId: string) {
         setCaptions(
           items.map((it) => {
             const isAgent = it.uid === String(started.agent_uid);
+            const key = `${it.uid}-${it.turn_id}`;
+            const final = it.status !== toolkit.TurnStatus.IN_PROGRESS;
             return {
-              key: `${it.uid}-${it.turn_id}`,
-              speaker: isAgent ? (personaFor(it.text) ?? "minh") : "teacher",
-              text: it.text,
-              final: it.status !== toolkit.TurnStatus.IN_PROGRESS,
+              key,
+              speaker: isAgent ? personaFor(key, it.text, final) : "teacher",
+              text: tidyCaption(it.text),
+              final,
             };
           }),
         );

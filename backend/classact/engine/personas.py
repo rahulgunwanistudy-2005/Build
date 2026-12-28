@@ -25,7 +25,7 @@ PERSONAS: dict[PersonaId, Persona] = {
             "Sometimes connects it to everyday life in Vietnam."
         ),
         azure_voice="en-US-AnaNeural",
-        minimax_voice="English_PlayfulGirl",
+        minimax_voice="English_Strong-WilledBoy",
     ),
     "lan": Persona(
         id="lan",
@@ -36,7 +36,7 @@ PERSONAS: dict[PersonaId, Persona] = {
             "or says which word she did not understand. Never sarcastic."
         ),
         azure_voice="en-GB-MaisieNeural",
-        minimax_voice="English_Sweet_Girl",
+        minimax_voice="English_Soft-spokenGirl",
     ),
     "khoa": Persona(
         id="khoa",
@@ -48,7 +48,7 @@ PERSONAS: dict[PersonaId, Persona] = {
             "the teacher keeps the class in English."
         ),
         azure_voice="en-US-RogerNeural",
-        minimax_voice="English_ReservedYoungMan",
+        minimax_voice="English_SadTeen",
     ),
 }
 
