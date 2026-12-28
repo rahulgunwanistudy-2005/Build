@@ -1,0 +1,72 @@
+# Render Blueprint: the FastAPI backend and the Next.js web app, both in Singapore (closest to
+# Vietnam and to the Supabase project). Secrets are `sync: false`: Render asks for them in the
+# dashboard when the Blueprint is applied, and they never live in this repo.
+services:
+  - type: web
+    name: classact-api
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    # One worker on purpose: live rehearsal state is held in memory (docs/decisions.md D5).
+    startCommand: uv run --no-sync uvicorn classact.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENVIRONMENT
+        value: production
+      - key: LLM_PROVIDER
+        value: groq
+      - key: AZURE_SPEECH_REGION
+        value: southeastasia
+      - key: SUPABASE_URL
+        value: https://pwuotavpkuoujdkwjfle.supabase.co
+      - key: CORS_ORIGINS
+        fromService:
+          type: web
+          name: classact-web
+          property: host
+      - key: LLM_SHARED_SECRET
+        generateValue: true
+      - key: AGORA_APP_ID
+        sync: false
+      - key: AGORA_APP_CERTIFICATE
+        sync: false
+      - key: AGORA_CUSTOMER_ID
+        sync: false
+      - key: AGORA_CUSTOMER_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: AZURE_SPEECH_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: classact-web
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: web
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: classact-api
+          property: host
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://pwuotavpkuoujdkwjfle.supabase.co
+      # Public by design: the anon key only grants what Row Level Security allows.
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3dW90YXZwa3VvdWpka3dqZmxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzQ4NzMsImV4cCI6MjExNDA1MDg3M30.CIB7lLx4pyrjawVpg-mdoxZTXs0LAPAxDboPT3ubVmQ

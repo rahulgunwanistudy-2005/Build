@@ -172,3 +172,14 @@ async def test_asymmetric_supabase_tokens_are_verified_with_jwks(
     forged = jwt.encode(claims, ec.generate_private_key(ec.SECP256R1()), algorithm="ES256")
     r = await c.get("/v1/school/dashboard", headers={"Authorization": f"Bearer {forged}"})
     assert r.status_code == 401
+
+
+def test_settings_accept_render_style_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
+    from classact.config import Settings
+
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://classact-api.onrender.com")
+    monkeypatch.setenv("CORS_ORIGINS", "classact-web.onrender.com, http://localhost:3000/")
+    s = Settings(_env_file=None)
+    assert s.public_api_base_url == "https://classact-api.onrender.com"
+    assert s.cors_origin_list == ["https://classact-web.onrender.com", "http://localhost:3000"]
+    assert s.director_model == "llama-3.3-70b-versatile" and s.pack_model == "openai/gpt-oss-120b"

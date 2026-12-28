@@ -106,7 +106,7 @@ def create_app(container: Container | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_origin_regex=r"https://classact[a-z0-9\-]*\.vercel\.app",
+        allow_origin_regex=r"https://classact[a-z0-9\-]*\.(vercel\.app|onrender\.com)",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

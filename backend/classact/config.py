@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -51,7 +51,11 @@ class Settings(BaseSettings):
     supabase_service_role_key: SecretStr = SecretStr("")
     supabase_jwt_secret: SecretStr = SecretStr("")
 
-    public_api_base_url: str = "http://localhost:8000"
+    # On Render, RENDER_EXTERNAL_URL is set automatically and is used when PUBLIC_API_BASE_URL isn't.
+    public_api_base_url: str = Field(
+        default="http://localhost:8000",
+        validation_alias=AliasChoices("PUBLIC_API_BASE_URL", "RENDER_EXTERNAL_URL"),
+    )
     llm_shared_secret: SecretStr = SecretStr("")
     cors_origins: str = "http://localhost:3000"
 
@@ -74,7 +78,9 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        """Comma-separated origins; a bare host (as Render's fromService gives) means https://host."""
+        origins = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+        return [o if "://" in o else f"https://{o}" for o in origins]
 
 
 @lru_cache

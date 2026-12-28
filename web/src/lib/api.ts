@@ -1,6 +1,8 @@
 import type { Dashboard, FinishResponse, LifelineResult, RehearsalStarted, StoredPack } from "./types";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+// A bare host (as Render's fromService gives) means https://host.
+const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+export const API_URL = RAW_API_URL.includes("://") ? RAW_API_URL : `https://${RAW_API_URL}`;
 
 export class ApiError extends Error {
   constructor(
